@@ -1,2 +1,2 @@
 garminconnect==0.3.22
-pytest==8.*
+pytest>=8

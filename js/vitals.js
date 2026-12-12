@@ -201,7 +201,7 @@
         pill.classList.add('stale');
         const days = Math.round(hrs / 24);
         help.hidden = false;
-        help.innerHTML = `These vitals are ${days} day${days === 1 ? '' : 's'} old. On your Mac, run <code>python3 sync_garmin.py --push</code>. If Garmin asks you to log in again, run <code>./garmin-login.sh</code> first.`;
+        help.innerHTML = `These vitals are ${days} day${days === 1 ? '' : 's'} old. On your Mac, run <code>python3 sync_garmin.py --push</code>. If Garmin asks you to log in again, run <code>python3 garmin_login.py</code> first.`;
       }
     }
 

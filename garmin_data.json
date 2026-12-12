@@ -14,13 +14,5 @@
     "target_5k_formatted": "19:59",
     "pace_gap_seconds": 12
   },
-  "metrics": {
-    "vo2_max": 52,
-    "body_battery": 84,
-    "resting_hr": 52,
-    "sleep_score": 86,
-    "training_status": "RECOVERY / LOW CHRONIC LOAD",
-    "steps": 0,
-    "step_goal": 10000
-  }
+  "metrics": {}
 }

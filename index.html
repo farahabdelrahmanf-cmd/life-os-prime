@@ -842,7 +842,7 @@
               <span class="text-cyan-400 font-bold">SUPERIOR</span>
             </div>
             <div class="mt-2 flex items-baseline space-x-2">
-              <span id="garmin-vo2max" class="text-2xl font-extrabold text-white mono">52</span>
+              <span id="garmin-vo2max" class="text-2xl font-extrabold text-white mono">—</span>
               <span class="text-[11px] text-slate-500">mL/kg/min</span>
             </div>
             <div class="w-full bg-slate-800 rounded-full h-1 mt-2.5">
@@ -861,7 +861,7 @@
               <span class="text-emerald-400 font-bold">CHARGED</span>
             </div>
             <div class="mt-2 flex items-baseline space-x-2">
-              <span id="garmin-battery" class="text-2xl font-extrabold text-emerald-400 mono">84</span>
+              <span id="garmin-battery" class="text-2xl font-extrabold text-emerald-400 mono">—</span>
               <span class="text-[11px] text-slate-500">/ 100</span>
             </div>
             <div class="w-full bg-slate-800 rounded-full h-1 mt-2.5">
@@ -880,7 +880,7 @@
               <span class="text-rose-400 font-bold">OPTIMAL</span>
             </div>
             <div class="mt-2 flex items-baseline space-x-2">
-              <span id="garmin-rhr" class="text-2xl font-extrabold text-rose-400 mono">52</span>
+              <span id="garmin-rhr" class="text-2xl font-extrabold text-rose-400 mono">—</span>
               <span class="text-[11px] text-slate-500">BPM</span>
             </div>
             <div class="w-full bg-slate-800 rounded-full h-1 mt-2.5">
@@ -888,7 +888,7 @@
             </div>
             <div class="mt-2 text-[10px] text-slate-400 flex justify-between">
               <span>7-Day Baseline:</span>
-              <strong id="garmin-rhr7" class="text-slate-300 mono">54 BPM</strong>
+              <strong id="garmin-rhr7" class="text-slate-300 mono">—</strong>
             </div>
           </div>
 
@@ -899,7 +899,7 @@
               <span class="text-purple-400 font-bold">RESTFUL</span>
             </div>
             <div class="mt-2 flex items-baseline space-x-2">
-              <span id="garmin-sleep-score" class="text-2xl font-extrabold text-purple-400 mono">86</span>
+              <span id="garmin-sleep-score" class="text-2xl font-extrabold text-purple-400 mono">—</span>
               <span class="text-[11px] text-slate-500">/ 100</span>
             </div>
             <div class="w-full bg-slate-800 rounded-full h-1 mt-2.5">
@@ -907,7 +907,7 @@
             </div>
             <div class="mt-2 text-[10px] text-slate-400 flex justify-between">
               <span>Deep Sleep:</span>
-              <strong id="garmin-deep" class="text-purple-300 mono">1h 48m (24%)</strong>
+              <strong id="garmin-deep" class="text-purple-300 mono">—</strong>
             </div>
           </div>
 
@@ -996,16 +996,16 @@
             <div class="mt-4">
               <div class="text-xs text-slate-400 font-medium">Automatic Biometric Sync</div>
               <p class="text-xs text-slate-300 mt-2 leading-relaxed">
-                LIFE OS PRIME uses your local Garmin MCP server to pull activities, heart rate zones, sleep, and VO2 max.
+                A script on your Mac pulls your heart rate, HRV, sleep, body battery and readiness from Garmin Connect and updates this page.
               </p>
             </div>
 
             <div class="mt-4 p-3.5 rounded-xl bg-black/60 border border-white/10 text-xs space-y-2">
-              <div class="text-[10px] text-cyan-400 mono font-bold uppercase">1-Click Terminal Auth Command:</div>
-              <div class="p-2 rounded bg-slate-900 mono text-[11px] text-slate-300 select-all border border-white/5">
-                ./garmin-login.sh
-              </div>
-              <div class="text-[10px] text-slate-500">Run in your project directory on your Mac to refresh Garmin tokens anytime.</div>
+              <div class="text-[10px] text-cyan-400 mono font-bold uppercase">Sync now</div>
+              <div class="p-2 rounded bg-slate-900 mono text-[11px] text-slate-300 select-all border border-white/5">python3 sync_garmin.py --push</div>
+              <div class="text-[10px] text-cyan-400 mono font-bold uppercase pt-1">If Garmin asks you to log in again</div>
+              <div class="p-2 rounded bg-slate-900 mono text-[11px] text-slate-300 select-all border border-white/5">python3 garmin_login.py</div>
+              <div class="text-[10px] text-slate-500">Run these in the project folder on your Mac.</div>
             </div>
           </div>
 
