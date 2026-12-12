@@ -1,4 +1,6 @@
 import { renderVitals } from './vitals.js';
+import { readinessVerdict } from './readiness.js';
+import { mountTraining, setVerdict } from './training-ui.js';
 
 /* ---------- click / input / submit wiring (no inline handlers: CSP forbids them) ---------- */
 const ACTIONS = { switchTab, openCheckInModal, closeCheckInModal, resetHabits, addWater, addCustomTask, updateGarminMetrics, toggleHabit };
@@ -35,6 +37,7 @@ document.addEventListener('submit', e => {
     let waterLevel = parseFloat(localStorage.getItem('life_os_water')) || 2.0;
 
     // INITIALIZATION
+    mountTraining(document.getElementById('view-training'));
     renderHabits();
     updateTelemetry();
     startClocks();
@@ -47,6 +50,7 @@ document.addEventListener('submit', e => {
         .then(d => {
           if (!d) return;
           renderVitals(d);
+          setVerdict(readinessVerdict(d.metrics));
           applyGarminExtras(d);
           if (d.metrics) {
             if (d.metrics.vo2_max) document.getElementById('garmin-vo2max').innerText = d.metrics.vo2_max;

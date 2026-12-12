@@ -212,6 +212,10 @@
         <span>📊</span>
         <span>Executive Telemetry</span>
       </button>
+      <button data-action="switchTab" data-arg="training" id="tab-training" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium text-slate-400 hover:text-white hover:bg-white/5 transition flex items-center space-x-2">
+        <span>🥊</span>
+        <span>Training</span>
+      </button>
       <button data-action="switchTab" data-arg="schedule" id="tab-schedule" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium text-slate-400 hover:text-white hover:bg-white/5 transition flex items-center space-x-2">
         <span>⏱️</span>
         <span>Master Schedule</span>
@@ -299,6 +303,8 @@
           </div>
         </div>
       </section>
+
+      <div id="today-line" class="px-1 text-sm text-slate-300" aria-live="polite"></div>
 
       
       <!-- TOP KPI CARDS -->
@@ -484,6 +490,9 @@
       </div>
 
     </div>
+
+    <!-- TAB: TRAINING (built by js/training-ui.js) -->
+    <div id="view-training" class="tab-view hidden space-y-6"></div>
 
     <!-- TAB 2: MASTER DAILY SCHEDULE -->
     <div id="view-schedule" class="tab-view hidden space-y-6">
