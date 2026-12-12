@@ -1,0 +1,21 @@
+// Clicks the interactive bits that used to be inline handlers and checks they still work.
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+const { chromium } = require('playwright');
+const url = process.argv[2] || 'http://localhost:8800/index.html';
+const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 390, height: 844 } });
+const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => m.type()==='error' && !/Failed to load resource/.test(m.text()) && errs.push(m.text()));
+await p.goto(url); await p.waitForTimeout(800);
+const ok = (c, msg) => { if (!c) { errs.push('FAIL ' + msg); } };
+await p.click('#tab-habits'); ok(await p.isVisible('#view-habits'), 'habits tab visible');
+await p.evaluate(() => localStorage.clear()); await p.reload(); await p.waitForTimeout(500);
+await p.click('#tab-habits');
+const before = await p.textContent('#habits-done-fraction');
+await p.click('#habits-list button >> nth=0'); 
+const after = await p.textContent('#habits-done-fraction'); ok(before !== after, `habit toggle changes ${before} -> ${after}`);
+await p.click('#tab-overview');
+const w0 = await p.textContent('#water-intake'); await p.click('[data-action="addWater"][data-arg="0.5"]'); ok(await p.textContent('#water-intake') !== w0, 'water +0.5');
+await p.click('[data-action="openCheckInModal"]'); ok(await p.isVisible('#checkin-modal'), 'modal opens');
+await p.fill('#checkin-energy', '9'); ok((await p.textContent('#energy-val')).startsWith('9'), 'energy label updates');
+await p.click('[data-action="closeCheckInModal"]'); ok(!(await p.isVisible('#checkin-modal')), 'modal closes');
+console.log(errs.length ? errs.join('\n') : 'actions ok'); await b.close(); process.exit(errs.length ? 1 : 0);

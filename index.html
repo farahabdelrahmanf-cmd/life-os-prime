@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'">
   <title>LIFE OS PRIME // Executive Dashboard</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -160,7 +161,7 @@
           <span id="live-clock" class="mono text-sm font-bold text-white tracking-wider">18:00:00 AEDT</span>
           <span class="text-[10px] text-slate-500 uppercase tracking-widest">Sydney, Australia</span>
         </div>
-        <button onclick="openCheckInModal()" class="px-3 py-1.5 rounded-lg bg-cyan-500/10 text-cyan-400 hover:bg-cyan-500/20 border border-cyan-500/30 text-xs font-semibold tracking-wide transition flex items-center space-x-1.5">
+        <button data-action="openCheckInModal" class="px-3 py-1.5 rounded-lg bg-cyan-500/10 text-cyan-400 hover:bg-cyan-500/20 border border-cyan-500/30 text-xs font-semibold tracking-wide transition flex items-center space-x-1.5">
           <span>⚡</span>
           <span>DAILY CHECK-IN</span>
         </button>
@@ -201,27 +202,27 @@
   <!-- NAVIGATION TABS -->
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6">
     <div class="flex space-x-2 border-b border-white/10 pb-2 overflow-x-auto">
-      <button onclick="switchTab('overview')" id="tab-overview" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold text-cyan-400 bg-white/5 border border-cyan-500/30 transition flex items-center space-x-2">
+      <button data-action="switchTab" data-arg="overview" id="tab-overview" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold text-cyan-400 bg-white/5 border border-cyan-500/30 transition flex items-center space-x-2">
         <span>📊</span>
         <span>Executive Telemetry</span>
       </button>
-      <button onclick="switchTab('schedule')" id="tab-schedule" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium text-slate-400 hover:text-white hover:bg-white/5 transition flex items-center space-x-2">
+      <button data-action="switchTab" data-arg="schedule" id="tab-schedule" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium text-slate-400 hover:text-white hover:bg-white/5 transition flex items-center space-x-2">
         <span>⏱️</span>
         <span>Master Schedule</span>
       </button>
-      <button onclick="switchTab('habits')" id="tab-habits" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium text-slate-400 hover:text-white hover:bg-white/5 transition flex items-center space-x-2">
+      <button data-action="switchTab" data-arg="habits" id="tab-habits" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium text-slate-400 hover:text-white hover:bg-white/5 transition flex items-center space-x-2">
         <span>🔥</span>
         <span>Habit OS & Streaks</span>
       </button>
-      <button onclick="switchTab('garmin')" id="tab-garmin" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium text-slate-400 hover:text-white hover:bg-white/5 transition flex items-center space-x-2">
+      <button data-action="switchTab" data-arg="garmin" id="tab-garmin" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium text-slate-400 hover:text-white hover:bg-white/5 transition flex items-center space-x-2">
         <span>⌚</span>
         <span>Garmin Biometrics</span>
       </button>
-      <button onclick="switchTab('academic')" id="tab-academic" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium text-slate-400 hover:text-white hover:bg-white/5 transition flex items-center space-x-2">
+      <button data-action="switchTab" data-arg="academic" id="tab-academic" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium text-slate-400 hover:text-white hover:bg-white/5 transition flex items-center space-x-2">
         <span>🎓</span>
         <span>Academic Hub (Swinburne)</span>
       </button>
-      <button onclick="switchTab('vision')" id="tab-vision" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium text-slate-400 hover:text-white hover:bg-white/5 transition flex items-center space-x-2">
+      <button data-action="switchTab" data-arg="vision" id="tab-vision" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium text-slate-400 hover:text-white hover:bg-white/5 transition flex items-center space-x-2">
         <span>🦅</span>
         <span>Strategic Vision (2029)</span>
       </button>
@@ -346,9 +347,9 @@
             <div id="water-bar" class="bg-cyan-400 h-1.5 rounded-full transition-all duration-300" style="width: 40%"></div>
           </div>
           <div class="mt-2.5 flex items-center justify-between">
-            <button onclick="addWater(-0.5)" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-xs text-slate-300 font-bold">-0.5L</button>
+            <button data-action="addWater" data-arg="-0.5" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-xs text-slate-300 font-bold">-0.5L</button>
             <span class="text-[10px] text-slate-400">Electrolytes Added</span>
-            <button onclick="addWater(0.5)" class="px-2 py-0.5 rounded bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 text-xs font-bold">+0.5L</button>
+            <button data-action="addWater" data-arg="0.5" class="px-2 py-0.5 rounded bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 text-xs font-bold">+0.5L</button>
           </div>
         </div>
 
@@ -678,7 +679,7 @@
             </h3>
             <p class="text-xs text-slate-400 mt-1">Check off habits as you execute. Automatically updates your live Discipline Score.</p>
           </div>
-          <button onclick="resetHabits()" class="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-xs font-mono text-slate-400 border border-white/10 transition">
+          <button data-action="resetHabits" class="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-xs font-mono text-slate-400 border border-white/10 transition">
             Reset for New Day
           </button>
         </div>
@@ -798,7 +799,7 @@
             <input id="input-task" type="text" placeholder="Assessment / Milestone Title" class="bg-black/50 border border-white/10 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-400 sm:col-span-2">
             <input id="input-date" type="date" class="bg-black/50 border border-white/10 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-400">
           </div>
-          <button onclick="addCustomTask()" class="mt-3 px-4 py-2 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-black font-bold text-xs transition">
+          <button data-action="addCustomTask" class="mt-3 px-4 py-2 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-black font-bold text-xs transition">
             + Add to Roadmap
           </button>
         </div>
@@ -1015,7 +1016,7 @@
               <input id="input-vo2max" type="number" placeholder="VO2 Max (e.g. 52)" class="bg-black/50 border border-white/10 rounded-lg px-2.5 py-1.5 text-white text-xs">
               <input id="input-battery" type="number" placeholder="Body Battery (e.g. 85)" class="bg-black/50 border border-white/10 rounded-lg px-2.5 py-1.5 text-white text-xs">
             </div>
-            <button onclick="updateGarminMetrics()" class="w-full mt-2 py-2 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 font-bold text-xs border border-cyan-500/30 transition">
+            <button data-action="updateGarminMetrics" class="w-full mt-2 py-2 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 font-bold text-xs border border-cyan-500/30 transition">
               Save Biometrics to Telemetry
             </button>
           </div>
@@ -1098,7 +1099,7 @@
   <!-- DAILY CHECK-IN MODAL -->
   <div id="checkin-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
     <div class="glass rounded-2xl max-w-lg w-full p-6 border border-white/10 relative">
-      <button onclick="closeCheckInModal()" class="absolute top-4 right-4 text-slate-400 hover:text-white text-lg">✕</button>
+      <button data-action="closeCheckInModal" class="absolute top-4 right-4 text-slate-400 hover:text-white text-lg">✕</button>
       
       <div class="flex items-center space-x-2">
         <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span>
@@ -1106,10 +1107,10 @@
       </div>
       <p class="text-xs text-slate-400 mt-1">Reflect, calibrate, and lock in tomorrow's high-performance standard.</p>
 
-      <form id="checkin-form" onsubmit="submitCheckIn(event)" class="mt-4 space-y-3.5 text-xs">
+      <form id="checkin-form" class="mt-4 space-y-3.5 text-xs">
         <div>
           <label class="block text-slate-300 font-semibold mb-1">Today's Energy Rating (1 – 10)</label>
-          <input type="range" min="1" max="10" value="7" id="checkin-energy" class="w-full accent-cyan-400" oninput="document.getElementById('energy-val').innerText = this.value">
+          <input type="range" min="1" max="10" value="7" id="checkin-energy" class="w-full accent-cyan-400">
           <div class="text-right text-cyan-400 font-bold mono" id="energy-val">7 / 10</div>
         </div>
 
@@ -1135,480 +1136,7 @@
     </div>
   </div>
 
-  <script>
-    // CORE HABITS DEFINITION
-    const DEFAULT_HABITS = [
-      { id: 1, text: "5:00 AM Rise & Fajr (Mosque / Dawn Anchor)", category: "Spiritual & Bio", domain: "P0", done: false },
-      { id: 2, text: "Morning Athletic Engine (Gym / Boxing / Sub-20 Run)", category: "Physical 80kg", domain: "P0", done: false },
-      { id: 3, text: "Cold Plunge or Contrast Reset", category: "Recovery", domain: "P1", done: false },
-      { id: 4, text: "4L Hydration Protocol (Water + Himalayan Salt)", category: "Energy / Fog", domain: "P0", done: false },
-      { id: 5, text: "Qantas Deep Work Core (9:00 - 12:00 AI & Analytics)", category: "AI Roll-Off", domain: "P0", done: false },
-      { id: 6, text: "Swinburne 60-min HD Sprint or Live Lecture", category: "Academic HD", domain: "P1", done: false },
-      { id: 7, text: "Dhuhr & Asr Prayers (Cognitive Resets)", category: "Spiritual", domain: "P0", done: false },
-      { id: 8, text: "Post-Work Firewall (Zero Couch Procrastination)", category: "Time Firewall", domain: "P0", done: false },
-      { id: 9, text: "Isha Prayer, Night Quran & Book Reading", category: "Downregulation", domain: "P0", done: false },
-      { id: 10, text: "9:30 PM Sleep Lockdown (7.5h Circadian Restoration)", category: "Circadian", domain: "P0", done: false }
-    ];
-
-    let habits = JSON.parse(localStorage.getItem('life_os_habits')) || DEFAULT_HABITS;
-    let waterLevel = parseFloat(localStorage.getItem('life_os_water')) || 2.0;
-
-    // INITIALIZATION
-    window.onload = function() {
-      renderHabits();
-      updateTelemetry();
-      startClocks();
-      startCountdowns();
-      fetchGarminData();
-    };
-
-    function fetchGarminData() {
-      fetch('garmin_data.json', { cache: 'no-store' })
-        .then(res => res.json())
-        .then(d => {
-          if (!d) return;
-          if (window.renderVitals) window.renderVitals(d);
-          applyGarminExtras(d);
-          if (d.metrics) {
-            if (d.metrics.vo2_max) document.getElementById('garmin-vo2max').innerText = d.metrics.vo2_max;
-            if (d.metrics.body_battery) document.getElementById('garmin-battery').innerText = d.metrics.body_battery;
-            if (d.metrics.resting_hr) document.getElementById('garmin-rhr').innerText = d.metrics.resting_hr;
-            if (d.metrics.sleep_score) document.getElementById('garmin-sleep-score').innerText = d.metrics.sleep_score;
-          }
-          if (d.last_synced) {
-            const dt = new Date(d.last_synced);
-            const timeStr = dt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-            const badge = document.getElementById('garmin-sync-badge');
-            if (badge) badge.innerText = `AUTO-SYNCED: ${timeStr}`;
-          }
-        })
-        .catch(e => console.log('Using local telemetry'));
-    }
-
-    function applyGarminExtras(d) {
-      const m = d.metrics || {};
-      const set = (id, fn) => { const n = document.getElementById(id); if (n) fn(n); };
-      if (m.stress_avg != null) {
-        const s = m.stress_avg;
-        const [label, cls] = s <= 25 ? ['RESTING', 'bg-emerald-500/20 text-emerald-300'] : s <= 50 ? ['LOW', 'bg-cyan-500/20 text-cyan-300'] : s <= 75 ? ['MEDIUM', 'bg-amber-500/20 text-amber-300'] : ['HIGH', 'bg-rose-500/20 text-rose-300'];
-        set('stress-val', n => n.innerText = s);
-        set('stress-scale', n => n.innerText = '/ 100 Garmin');
-        set('stress-bar', n => n.style.width = Math.min(100, s) + '%');
-        set('stress-badge', n => { n.innerText = label; n.className = `text-[10px] px-2 py-0.5 rounded font-bold mono ${cls}`; });
-        set('stress-note', n => n.innerText = m.stress_max != null ? `Today's average. Peak ${m.stress_max}.` : "Today's average");
-      }
-      if (m.rhr_7d_avg) set('garmin-rhr7', n => n.innerText = m.rhr_7d_avg + ' BPM');
-      if (m.body_battery != null) set('garmin-battery-bar', n => n.style.width = m.body_battery + '%');
-      if (m.sleep_score != null) set('garmin-sleep-bar', n => n.style.width = m.sleep_score + '%');
-      const sl = m.sleep || {};
-      if (sl.deep_s && sl.duration_s) {
-        const h = Math.floor(sl.deep_s / 3600), mm = Math.round((sl.deep_s % 3600) / 60);
-        set('garmin-deep', n => n.innerText = `${h}h ${mm}m (${Math.round(100 * sl.deep_s / sl.duration_s)}%)`);
-      }
-    }
-
-    // RENDER HABITS
-    function renderHabits() {
-      const container = document.getElementById('habits-list');
-      container.innerHTML = '';
-      
-      habits.forEach((h, idx) => {
-        const item = document.createElement('div');
-        item.className = `p-3.5 rounded-xl border transition flex items-center justify-between ${h.done ? 'bg-cyan-500/[0.06] border-cyan-500/30' : 'bg-white/[0.02] border-white/5 hover:border-white/10'}`;
-        item.innerHTML = `
-          <div class="flex items-center space-x-3.5">
-            <button onclick="toggleHabit(${h.id})" class="w-5 h-5 rounded border flex items-center justify-center transition ${h.done ? 'bg-cyan-400 border-cyan-400 text-black' : 'border-slate-600 hover:border-cyan-400'}">
-              ${h.done ? '<svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 20 20"><path d="M0 11l2-2 5 5L18 3l2 2L7 18z"/></svg>' : ''}
-            </button>
-            <div>
-              <div class="text-xs font-semibold ${h.done ? 'line-through text-slate-500' : 'text-white'}">${h.text}</div>
-              <div class="text-[10px] text-slate-500 mono">${h.category} • Priority: ${h.domain}</div>
-            </div>
-          </div>
-          <span class="text-[10px] px-2 py-0.5 rounded mono ${h.done ? 'bg-cyan-500/20 text-cyan-300' : 'bg-slate-800 text-slate-500'}">
-            ${h.done ? 'COMPLETE' : 'PENDING'}
-          </span>
-        `;
-        container.appendChild(item);
-      });
-
-      saveState();
-    }
-
-    function toggleHabit(id) {
-      habits = habits.map(h => h.id === id ? { ...h, done: !h.done } : h);
-      renderHabits();
-      updateTelemetry();
-    }
-
-    function resetHabits() {
-      if (confirm("Reset habits for a new day?")) {
-        habits = habits.map(h => ({ ...h, done: false }));
-        waterLevel = 0.5;
-        renderHabits();
-        updateTelemetry();
-      }
-    }
-
-    function addWater(amount) {
-      waterLevel = Math.max(0, Math.min(6.0, waterLevel + amount));
-      updateTelemetry();
-      saveState();
-    }
-
-    function updateTelemetry() {
-      const completedCount = habits.filter(h => h.done).length;
-      const total = habits.length;
-      
-      // Dynamic Discipline Score: Baseline 30% + up to 70% based on habits completed
-      const score = Math.round(30 + (completedCount / total) * 70);
-      
-      document.getElementById('kpi-discipline').innerText = score + '%';
-      document.getElementById('bar-discipline').style.width = score + '%';
-      document.getElementById('habits-done-fraction').innerText = `${completedCount} / ${total}`;
-
-      const badge = document.getElementById('discipline-status-badge');
-      if (score < 50) {
-        badge.innerText = 'CRITICAL DEFICIT';
-        badge.className = 'text-[10px] px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 font-bold mono';
-      } else if (score < 80) {
-        badge.innerText = 'CALIBRATING';
-        badge.className = 'text-[10px] px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold mono';
-      } else {
-        badge.innerText = 'ELITE CONSISTENCY';
-        badge.className = 'text-[10px] px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 font-bold mono';
-      }
-
-      // Water telemetry
-      document.getElementById('water-intake').innerText = waterLevel.toFixed(1) + 'L';
-      const waterPct = Math.min(100, Math.round((waterLevel / 5.0) * 100));
-      document.getElementById('water-bar').style.width = waterPct + '%';
-    }
-
-    function saveState() {
-      localStorage.setItem('life_os_habits', JSON.stringify(habits));
-      localStorage.setItem('life_os_water', waterLevel.toString());
-    }
-
-    // CLOCKS & COUNTDOWNS
-    function startClocks() {
-      function update() {
-        const now = new Date();
-        const timeStr = now.toLocaleTimeString('en-AU', { timeZone: 'Australia/Sydney', hour12: false }) + ' AEDT';
-        const el = document.getElementById('live-clock');
-        if (el) el.innerText = timeStr;
-      }
-      update();
-      setInterval(update, 1000);
-    }
-
-    function startCountdowns() {
-      function updateCountdown() {
-        const now = new Date();
-        
-        // Tonight's 7PM Lecture
-        const lectureTarget = new Date();
-        lectureTarget.setHours(19, 0, 0, 0);
-        let diffMs = lectureTarget - now;
-        
-        const countdownEl = document.getElementById('session-countdown');
-        if (diffMs > 0) {
-          const mins = Math.floor(diffMs / 60000);
-          const secs = Math.floor((diffMs % 60000) / 1000);
-          countdownEl.innerText = `${mins}m ${secs}s`;
-        } else if (diffMs > -3600000) {
-          countdownEl.innerText = `IN PROGRESS NOW`;
-        } else {
-          countdownEl.innerText = `SESSION CONCLUDED`;
-        }
-      }
-      updateCountdown();
-      setInterval(updateCountdown, 1000);
-    }
-
-    // TAB SWITCHING
-    function switchTab(tabId) {
-      document.querySelectorAll('.tab-view').forEach(v => v.classList.add('hidden'));
-      document.getElementById(`view-${tabId}`).classList.remove('hidden');
-
-      document.querySelectorAll('.tab-btn').forEach(btn => {
-        btn.classList.remove('text-cyan-400', 'bg-white/5', 'border', 'border-cyan-500/30');
-        btn.classList.add('text-slate-400');
-      });
-
-      const activeBtn = document.getElementById(`tab-${tabId}`);
-      activeBtn.classList.add('text-cyan-400', 'bg-white/5', 'border', 'border-cyan-500/30');
-      activeBtn.classList.remove('text-slate-400');
-    }
-
-    // MODAL
-    function openCheckInModal() {
-      document.getElementById('checkin-modal').classList.remove('hidden');
-    }
-    function closeCheckInModal() {
-      document.getElementById('checkin-modal').classList.add('hidden');
-    }
-    function submitCheckIn(e) {
-      e.preventDefault();
-      const win = document.getElementById('checkin-win').value;
-      const tomorrow = document.getElementById('checkin-tomorrow').value;
-      alert(`Telemetry Locked!\nTomorrow's Standard: "${tomorrow || 'Execute 5AM Protocol'}"\nSleep by 21:30 to guarantee success.`);
-      closeCheckInModal();
-    }
-
-    function addCustomTask() {
-      const unit = document.getElementById('input-unit').value;
-      const task = document.getElementById('input-task').value;
-      const date = document.getElementById('input-date').value;
-      if (!task) return alert('Please enter an assessment title.');
-      alert(`Added: ${unit || 'MGT10009'} - ${task} (Due: ${date || 'TBD'}) to telemetry!`);
-    }
-
-    function updateGarminMetrics() {
-      const v = document.getElementById('input-vo2max').value;
-      const b = document.getElementById('input-battery').value;
-      if (v) {
-        document.getElementById('garmin-vo2max').innerText = v;
-        localStorage.setItem('life_os_vo2max', v);
-      }
-      if (b) {
-        document.getElementById('garmin-battery').innerText = b;
-        localStorage.setItem('life_os_battery', b);
-      }
-      alert('Garmin Biometrics saved to telemetry!');
-    }
-
-    // Load saved garmin data if present
-    const savedVo2 = localStorage.getItem('life_os_vo2max');
-    if (savedVo2) document.getElementById('garmin-vo2max').innerText = savedVo2;
-    const savedBat = localStorage.getItem('life_os_battery');
-    if (savedBat) document.getElementById('garmin-battery').innerText = savedBat;
-  </script>
-  <script>
-  /* ---------- VITALS HERO ---------- */
-  (function () {
-    const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const HEART = '#ff2e4d';
-    const NS = 'http://www.w3.org/2000/svg';
-    let bpm = 60, vitalsData = null;
-
-    const el = (tag, attrs = {}, parent) => {
-      const n = document.createElementNS(NS, tag);
-      for (const k in attrs) n.setAttribute(k, attrs[k]);
-      if (parent) parent.appendChild(n);
-      return n;
-    };
-    const fmtDur = s => { if (!s) return null; const h = Math.floor(s / 3600), m = Math.round((s % 3600) / 60); return h ? `${h}h ${m}m` : `${m}m`; };
-    const title = s => s ? String(s).toLowerCase().replace(/_/g, ' ').replace(/^\w/, c => c.toUpperCase()) : null;
-    const fmtClock = mins => { const h = Math.floor(mins / 60), m = mins % 60, ap = h < 12 ? 'am' : 'pm', h12 = ((h + 11) % 12) + 1; return `${h12}:${String(m).padStart(2, '0')} ${ap}`; };
-    const dayName = iso => new Date(iso + 'T12:00:00').toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short' });
-
-    /* ----- Heartbeat + ECG monitor ----- */
-    // One PQRST complex, t in seconds from start of the beat. R peak at 0.20 s.
-    const pqrst = t => {
-      const g = (mu, sd, a) => a * Math.exp(-((t - mu) ** 2) / (2 * sd * sd));
-      return g(0.08, 0.025, 0.12) + g(0.17, 0.008, -0.12) + g(0.20, 0.010, 1) + g(0.23, 0.010, -0.28) + g(0.42, 0.045, 0.24);
-    };
-    const R_AT = 0.20;
-
-    function startMonitor() {
-      const canvas = document.getElementById('ecg');
-      const heart = document.getElementById('heart');
-      if (!canvas || !heart) return;
-      const ctx = canvas.getContext('2d');
-      let W = 0, H = 0, dpr = 1;
-      const resize = () => {
-        dpr = Math.min(window.devicePixelRatio || 1, 2);
-        W = canvas.clientWidth; H = canvas.clientHeight;
-        canvas.width = W * dpr; canvas.height = H * dpr;
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      };
-      resize();
-      window.addEventListener('resize', resize);
-
-      const baseY = () => H * 0.42, amp = () => Math.min(H * 0.30, 110);
-      const style = () => { ctx.strokeStyle = HEART; ctx.lineWidth = 2; ctx.lineJoin = 'round'; ctx.shadowColor = HEART; ctx.shadowBlur = 10; };
-
-      if (REDUCED) { // static strip, no animation
-        style(); ctx.beginPath();
-        const period = 60 / bpm, pxPerSec = W / 4;
-        for (let x = 0; x <= W; x++) { const t = (x / pxPerSec) % period; const y = baseY() - pqrst(t) * amp(); x ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
-        ctx.stroke(); return;
-      }
-
-      let beatStart = performance.now() / 1000, period = 60 / bpm, fired = false;
-      let lastT = performance.now() / 1000, x = 0, lastY = baseY();
-      const fire = () => {
-        heart.style.setProperty('--beat-ms', Math.min(700, period * 1000 * 0.75) + 'ms');
-        heart.classList.remove('beat'); void heart.offsetWidth; heart.classList.add('beat');
-        const r = document.createElement('div'); r.className = 'ripple'; heart.appendChild(r);
-        setTimeout(() => r.remove(), 1700);
-      };
-
-      function frame(nowMs) {
-        const now = nowMs / 1000;
-        let dt = Math.min(now - lastT, 0.1); lastT = now;
-        const pxPerSec = Math.max(W / 4, 90);
-        // fade the old trace so it leaves a glowing tail
-        ctx.save(); ctx.shadowBlur = 0; ctx.globalCompositeOperation = 'destination-out';
-        ctx.fillStyle = 'rgba(0,0,0,0.018)'; ctx.fillRect(0, 0, W, H); ctx.restore();
-
-        style(); ctx.beginPath(); ctx.moveTo(x, lastY);
-        const steps = Math.max(1, Math.ceil(dt * pxPerSec));
-        for (let i = 1; i <= steps; i++) {
-          const tt = now - dt + (dt * i) / steps;
-          if (tt - beatStart >= period) { beatStart += period; period = (60 / bpm) * (1 + (Math.random() - 0.5) * 0.06); fired = false; }
-          const ph = tt - beatStart;
-          if (!fired && ph >= R_AT) { fired = true; fire(); }
-          x += pxPerSec * (dt / steps);
-          if (x > W) { x = 0; ctx.stroke(); ctx.beginPath(); lastY = baseY() - pqrst(ph) * amp(); ctx.moveTo(0, lastY); continue; }
-          lastY = baseY() - pqrst(ph) * amp();
-          ctx.lineTo(x, lastY);
-        }
-        ctx.stroke();
-        ctx.save(); ctx.globalCompositeOperation = 'destination-out'; ctx.fillRect(x + 2, 0, 28, H); ctx.restore(); // erase gap ahead of the pen
-        requestAnimationFrame(frame);
-      }
-      requestAnimationFrame(frame);
-    }
-
-    /* ----- Gauges ----- */
-    function gauge(parent, cfg) {
-      const wrap = document.createElement('div'); wrap.className = 'gauge';
-      wrap.style.setProperty('--gc', cfg.color + '66');
-      const svg = el('svg', { viewBox: '0 0 104 92', role: 'img', 'aria-label': `${cfg.label}: ${cfg.value ?? 'no data'}` }, wrap);
-      const r = 40, C = 2 * Math.PI * r, arc = C * 0.75;
-      const common = { cx: 52, cy: 50, r, fill: 'none', 'stroke-width': 8, 'stroke-linecap': 'round', transform: 'rotate(135 52 50)' };
-      el('circle', { ...common, class: 'g-track', 'stroke-dasharray': `${arc} ${C}` }, svg);
-      const has = cfg.value !== null && cfg.value !== undefined;
-      const frac = has ? Math.max(0, Math.min(1, cfg.value / cfg.max)) : 0;
-      const a = el('circle', { ...common, class: 'g-arc', stroke: cfg.color, 'stroke-dasharray': `${arc} ${C}`, 'stroke-dashoffset': arc }, svg);
-      const v = el('text', { x: 52, y: cfg.unit ? 52 : 57, 'text-anchor': 'middle', class: 'g-val' }, svg); v.textContent = has ? Math.round(cfg.value) : '—';
-      if (cfg.unit && has) { const u = el('text', { x: 52, y: 67, 'text-anchor': 'middle', class: 'g-unit' }, svg); u.textContent = cfg.unit; }
-      const lab = document.createElement('div'); lab.className = 'gauge-label'; lab.textContent = cfg.label; wrap.appendChild(lab);
-      const note = document.createElement('div'); note.className = 'gauge-note'; note.textContent = has ? (cfg.note || '') : 'Appears after next sync'; wrap.appendChild(note);
-      parent.appendChild(wrap);
-      requestAnimationFrame(() => requestAnimationFrame(() => a.setAttribute('stroke-dashoffset', arc * (1 - frac))));
-    }
-
-    function renderGauges(m) {
-      const box = document.getElementById('gauges'); box.innerHTML = '';
-      const sl = m.sleep || {}, hrv = m.hrv || {}, tr = m.training_readiness || {};
-      const bbNote = m.body_battery_high != null ? `Peak ${m.body_battery_high}, low ${m.body_battery_low}` : 'Energy reserve';
-      const slNote = sl.duration_s ? `${fmtDur(sl.duration_s)}${sl.deep_s ? `, ${fmtDur(sl.deep_s)} deep` : ''}` : 'Last night';
-      let trNote = title(tr.level) || 'Ready to train?';
-      if (tr.recovery_minutes) trNote = `Recover ${Math.round(tr.recovery_minutes / 60)}h more`;
-      gauge(box, { label: 'Body battery', value: m.body_battery, max: 100, color: '#34d399', note: bbNote });
-      gauge(box, { label: 'Sleep', value: m.sleep_score, max: 100, color: '#a78bfa', note: slNote });
-      gauge(box, { label: 'HRV', value: hrv.last_night, max: Math.max(100, (hrv.baseline_high || 0) * 1.4), unit: 'ms', color: '#22d3ee', note: title(hrv.status) || 'Overnight average' });
-      gauge(box, { label: 'Readiness', value: tr.score, max: 100, color: '#fbbf24', note: trNote });
-    }
-
-    /* ----- Charts (shared hover tooltip) ----- */
-    function tooltip(box) { let t = box.querySelector('.vtip'); if (!t) { t = document.createElement('div'); t.className = 'vtip'; box.appendChild(t); } return t; }
-
-    function renderHR(series, rhr) {
-      const box = document.getElementById('hr-chart'); box.innerHTML = '';
-      if (!series || series.length < 4) { box.innerHTML = '<div class="chart-empty">Your heart rate across the day shows here after the next sync.</div>'; document.getElementById('hr-range').textContent = ''; return; }
-      const W = box.clientWidth || 320, H = 130, pl = 2, pr = 2, pt = 8, pb = 20;
-      const vals = series.map(p => p[1]); const lo = Math.min(...vals), hi = Math.max(...vals);
-      document.getElementById('hr-range').textContent = `${lo}–${hi} bpm`;
-      const y0 = Math.max(30, lo - 6), y1 = hi + 6;
-      const X = mins => pl + (mins / 1440) * (W - pl - pr), Y = v => pt + (1 - (v - y0) / (y1 - y0)) * (H - pt - pb);
-      const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, height: H, role: 'img', 'aria-label': `Heart rate today, ${lo} to ${hi} bpm` }, box);
-      const defs = el('defs', {}, svg); const lg = el('linearGradient', { id: 'hrfill', x1: 0, y1: 0, x2: 0, y2: 1 }, defs);
-      el('stop', { offset: '0%', 'stop-color': HEART, 'stop-opacity': .28 }, lg); el('stop', { offset: '100%', 'stop-color': HEART, 'stop-opacity': 0 }, lg);
-      [0, 360, 720, 1080, 1440].forEach((m, i) => {
-        el('line', { x1: X(m), x2: X(m), y1: pt, y2: H - pb, stroke: 'rgba(255,255,255,0.05)' }, svg);
-        const t = el('text', { x: X(m), y: H - 5, 'font-size': 10.5, fill: '#6b7587', 'text-anchor': i === 0 ? 'start' : i === 4 ? 'end' : 'middle' }, svg);
-        t.textContent = ['12am', '6am', '12pm', '6pm', '12am'][i];
-      });
-      // break the line across gaps (watch off) longer than 30 min
-      let d = '', area = '', segStart = null, prev = null;
-      const closeSeg = () => { if (segStart !== null) area += `L${X(prev[0])},${H - pb}L${X(segStart)},${H - pb}Z`; };
-      series.forEach(p => {
-        if (!prev || p[0] - prev[0] > 30) { closeSeg(); d += `M${X(p[0])},${Y(p[1])}`; area += `M${X(p[0])},${Y(p[1])}`; segStart = p[0]; }
-        else { d += `L${X(p[0])},${Y(p[1])}`; area += `L${X(p[0])},${Y(p[1])}`; }
-        prev = p;
-      });
-      closeSeg();
-      el('path', { d: area, fill: 'url(#hrfill)' }, svg);
-      el('path', { d, fill: 'none', stroke: HEART, 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, svg);
-      if (rhr) {
-        el('line', { x1: pl, x2: W - pr, y1: Y(rhr), y2: Y(rhr), stroke: 'rgba(255,255,255,0.25)', 'stroke-dasharray': '3 4' }, svg);
-        const t = el('text', { x: W - pr, y: Y(rhr) - 5, 'font-size': 10.5, fill: '#8a94a6', 'text-anchor': 'end' }, svg); t.textContent = `Resting ${rhr}`;
-      }
-      const cross = el('line', { y1: pt, y2: H - pb, stroke: 'rgba(255,255,255,0.35)', opacity: 0 }, svg);
-      const dot = el('circle', { r: 4.5, fill: HEART, stroke: '#0a0d14', 'stroke-width': 2, opacity: 0 }, svg);
-      const tip = tooltip(box);
-      const move = e => {
-        const rect = svg.getBoundingClientRect(); const mx = (e.clientX - rect.left) * (W / rect.width);
-        const mins = ((mx - pl) / (W - pl - pr)) * 1440;
-        let best = series[0]; for (const p of series) if (Math.abs(p[0] - mins) < Math.abs(best[0] - mins)) best = p;
-        cross.setAttribute('x1', X(best[0])); cross.setAttribute('x2', X(best[0])); cross.setAttribute('opacity', 1);
-        dot.setAttribute('cx', X(best[0])); dot.setAttribute('cy', Y(best[1])); dot.setAttribute('opacity', 1);
-        tip.innerHTML = `${fmtClock(best[0])} · <strong>${best[1]} bpm</strong>`;
-        tip.style.left = (X(best[0]) / W) * rect.width + 'px'; tip.style.top = (Y(best[1]) / H) * rect.height + 'px'; tip.style.opacity = 1;
-      };
-      const leave = () => { cross.setAttribute('opacity', 0); dot.setAttribute('opacity', 0); tip.style.opacity = 0; };
-      svg.addEventListener('pointermove', move); svg.addEventListener('pointerdown', move); svg.addEventListener('pointerleave', leave);
-    }
-
-    function renderTrend(id, history, key, unit, color) {
-      const box = document.getElementById(id); box.innerHTML = '';
-      const pts = (history || []).map((d, i) => ({ i, date: d.date, v: d[key] })).filter(p => p.v != null);
-      if (pts.length < 2) { box.innerHTML = '<div class="chart-empty">Needs a sync</div>'; return; }
-      const n = history.length, W = box.clientWidth || 150, H = 74, pt = 14, pb = 16, px = 8;
-      const vs = pts.map(p => p.v), lo = Math.min(...vs), hi = Math.max(...vs), pad = Math.max(2, (hi - lo) * 0.25);
-      const X = i => px + (i / (n - 1)) * (W - 2 * px), Y = v => pt + (1 - (v - (lo - pad)) / ((hi + pad) - (lo - pad))) * (H - pt - pb);
-      const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, height: H, role: 'img', 'aria-label': `${key} over 7 days` }, box);
-      el('path', { d: pts.map((p, k) => `${k ? 'L' : 'M'}${X(p.i)},${Y(p.v)}`).join(''), fill: 'none', stroke: color, 'stroke-width': 2, 'stroke-linejoin': 'round' }, svg);
-      const last = pts[pts.length - 1];
-      pts.forEach(p => el('circle', { cx: X(p.i), cy: Y(p.v), r: p === last ? 4.5 : 3, fill: p === last ? color : '#0a0d14', stroke: color, 'stroke-width': 2 }, svg));
-      const lt = el('text', { x: X(last.i), y: Y(last.v) - 8, 'font-size': 11, 'font-weight': 700, fill: '#e8edf5', 'text-anchor': 'end' }, svg); lt.textContent = `${last.v}`;
-      [[0, 'start'], [n - 1, 'end']].forEach(([i, anc]) => { const t = el('text', { x: X(i), y: H - 3, 'font-size': 10, fill: '#6b7587', 'text-anchor': anc }, svg); t.textContent = new Date(history[i].date + 'T12:00:00').toLocaleDateString('en-AU', { weekday: 'short' }); });
-      const tip = tooltip(box);
-      const move = e => {
-        const rect = svg.getBoundingClientRect(); const mx = (e.clientX - rect.left) * (W / rect.width);
-        let best = pts[0]; for (const p of pts) if (Math.abs(X(p.i) - mx) < Math.abs(X(best.i) - mx)) best = p;
-        tip.innerHTML = `${dayName(best.date)} · <strong>${best.v} ${unit}</strong>`;
-        tip.style.left = (X(best.i) / W) * rect.width + 'px'; tip.style.top = (Y(best.v) / H) * rect.height + 'px'; tip.style.opacity = 1;
-      };
-      svg.addEventListener('pointermove', move); svg.addEventListener('pointerdown', move); svg.addEventListener('pointerleave', () => tip.style.opacity = 0);
-    }
-
-    /* ----- Freshness ----- */
-    function renderSync(iso) {
-      const pill = document.getElementById('sync-pill'), txt = document.getElementById('sync-text'), help = document.getElementById('stale-help');
-      if (!iso) { txt.textContent = 'Not synced yet'; pill.classList.add('stale'); return; }
-      const t = new Date(iso), hrs = (Date.now() - t) / 36e5;
-      const sameDay = t.toDateString() === new Date().toDateString();
-      txt.textContent = 'Synced ' + (sameDay ? t.toLocaleTimeString('en-AU', { hour: 'numeric', minute: '2-digit' }) : t.toLocaleDateString('en-AU', { day: 'numeric', month: 'short' }));
-      if (hrs > 36) {
-        pill.classList.add('stale');
-        const days = Math.round(hrs / 24);
-        help.hidden = false;
-        help.innerHTML = `These vitals are ${days} day${days === 1 ? '' : 's'} old. On your Mac, run <code>python3 sync_garmin.py --push</code>. If Garmin asks you to log in again, run <code>./garmin-login.sh</code> first.`;
-      }
-    }
-
-    window.renderVitals = function (d) {
-      vitalsData = d; const m = d.metrics || {};
-      if (m.resting_hr) bpm = m.resting_hr;
-      document.getElementById('v-bpm').textContent = m.resting_hr || '--';
-      const bits = ['Resting heart rate'];
-      if (m.rhr_7d_avg) bits.push(`7-day average <strong>${m.rhr_7d_avg}</strong>`);
-      document.getElementById('v-bpm-sub').innerHTML = bits.join(' · ');
-      renderSync(d.last_synced);
-      renderGauges(m);
-      renderHR(d.hr_today, m.resting_hr);
-      renderTrend('trend-rhr', d.history, 'rhr', 'bpm', HEART);
-      renderTrend('trend-hrv', d.history, 'hrv', 'ms', '#22d3ee');
-    };
-
-    let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (!vitalsData) return; renderHR(vitalsData.hr_today, (vitalsData.metrics || {}).resting_hr); renderTrend('trend-rhr', vitalsData.history, 'rhr', 'bpm', HEART); renderTrend('trend-hrv', vitalsData.history, 'hrv', 'ms', '#22d3ee'); }, 150); });
-    window.addEventListener('load', () => setTimeout(startMonitor, 50));
-  })();
-  </script>
+  <script type="module" src="js/app.js"></script>
+  
 </body>
 </html>
