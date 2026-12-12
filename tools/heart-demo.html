@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Heart demo</title>
+<style>body{margin:0;background:radial-gradient(60% 60% at 50% 45%,#3a0a14 0%,#0a0d14 70%);display:flex;justify-content:center;align-items:center;min-height:100vh}
+canvas{width:480px;height:480px;touch-action:pan-y}</style></head>
+<body><canvas id="c"></canvas>
+<script type="module">
+import { initHeart } from '../js/heart3d.js';
+const q = new URLSearchParams(location.search); const h = initHeart(document.getElementById('c'), { still: q.has('still'), fixedPulse: q.has('pulse') ? Number(q.get('pulse')) : undefined });
+window.__heart = h; if (h && !q.has('pulse')) setInterval(() => h.beat(), 1150);
+</script></body></html>

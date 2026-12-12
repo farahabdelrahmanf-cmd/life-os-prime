@@ -1,4 +1,5 @@
 import { readinessVerdict } from './readiness.js';
+import { initHeart } from './heart3d.js';
 /* LIFE OS vitals hero: heartbeat, ECG, gauges, charts. Data shape: see garmin_data.json */
   /* ---------- VITALS HERO ---------- */
       const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -28,6 +29,8 @@ import { readinessVerdict } from './readiness.js';
     export function startMonitor() {
       const canvas = document.getElementById('ecg');
       const heart = document.getElementById('heart');
+      const heart3d = initHeart(document.getElementById('heart3d'), { still: REDUCED });
+      if (heart3d) heart.classList.add('has3d');
       if (!canvas || !heart) return;
       const ctx = canvas.getContext('2d');
       let W = 0, H = 0, dpr = 1;
@@ -53,6 +56,7 @@ import { readinessVerdict } from './readiness.js';
       let beatStart = performance.now() / 1000, period = 60 / bpm, fired = false;
       let lastT = performance.now() / 1000, x = 0, lastY = baseY();
       const fire = () => {
+        if (heart3d) heart3d.beat();
         heart.style.setProperty('--beat-ms', Math.min(700, period * 1000 * 0.75) + 'ms');
         heart.classList.remove('beat'); void heart.offsetWidth; heart.classList.add('beat');
         const r = document.createElement('div'); r.className = 'ripple'; heart.appendChild(r);
