@@ -1,3 +1,4 @@
+import { readinessVerdict } from './readiness.js';
 /* LIFE OS vitals hero: heartbeat, ECG, gauges, charts. Data shape: see garmin_data.json */
   /* ---------- VITALS HERO ---------- */
       const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -213,6 +214,10 @@
       if (m.rhr_7d_avg) bits.push(`7-day average <strong>${m.rhr_7d_avg}</strong>`);
       document.getElementById('v-bpm-sub').innerHTML = bits.join(' · ');
       renderSync(d.last_synced);
+      const verdict = readinessVerdict(m);
+      document.getElementById('v-verdict').className = 'verdict ' + verdict.level;
+      document.getElementById('v-verdict-title').textContent = verdict.title;
+      document.getElementById('v-verdict-reason').textContent = verdict.reason;
       renderGauges(m);
       renderHR(d.hr_today, m.resting_hr);
       renderTrend('trend-rhr', d.history, 'rhr', 'bpm', HEART);
