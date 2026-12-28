@@ -1,0 +1,7 @@
+# This repo is public. Trading records, balances and keys stay out of it.
+/trader/
+financial-vault/private/
+.env
+.env.*
+__pycache__/
+*.pyc
