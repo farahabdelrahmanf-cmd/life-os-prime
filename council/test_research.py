@@ -1,4 +1,4 @@
-import datetime as dt, random, unittest
+import datetime as dt, random, statistics, unittest
 import engine as g, research as r
 from test_engine import NOW, rows
 
@@ -110,6 +110,10 @@ class Lab(unittest.TestCase):
         for sig, p in (("breakout", dict(n=20)), ("dip", dict(n=2, level=10, trend=1)), ("trend", dict(n=50)),
                        ("momentum", dict(n=120, least=0)), ("drop", dict(days=3, size=.03))):
             self.assertEqual([i for i in r.signals(w, sig, p) if i < 600], r.signals(w[:600], sig, p))
+
+    def test_flukes_stay_under_five_percent_however_many_ideas(self):
+        slip = [1 - statistics.NormalDist().cdf(r.pass_mark(k)) for k in range(1, 2001)]
+        self.assertLess(sum(slip), 0.05)
 
     def test_the_bar_rises_with_every_idea(self):
         s, data = state(), {"x": walk(1)}

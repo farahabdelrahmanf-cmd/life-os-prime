@@ -243,6 +243,11 @@ def run_idea(data, sig, p, hold, stage):
     return dict(n=n, months=len(m), edge=round(st.mean(m), 5), t=round(st.mean(m) / (st.stdev(m) / math.sqrt(len(m))), 2), win=round(wins / n, 3))
 
 
+def pass_mark(k):
+    """Signal strength the k-th idea needs. The chances of a fluke add up to at most 5% however many ideas are tried."""
+    return math.ceil(100 * max(2.0, st.NormalDist().inv_cdf(1 - 0.05 / (k * (k + 1))))) / 100
+
+
 def lab(s, d, data, today):
     r = desk(s)
     sig, p, hold, stage = d.get("signal"), d.get("params", {}), int(d.get("hold", 0)), d.get("stage", "explore")
@@ -260,7 +265,7 @@ def lab(s, d, data, today):
         raise Stop("only an idea that passed the explore test may use the sealed years")
     res = run_idea(data, sig, p, hold, stage)
     tried = sum(t["stage"] == stage for t in r["trials"]) + 1
-    bar = round(max(2.0, st.NormalDist().inv_cdf(1 - 0.05 / tried)), 2)      # the more ideas tried, the higher the bar
+    bar = pass_mark(tried)
     good = res["t"] is not None and res["edge"] > 0 and res["t"] >= bar
     verdict = ("earned a final test" if good else "failed") if stage == "explore" else ("passed the sealed test" if good else "failed the sealed test")
     t = dict(id="T%d" % (len(r["trials"]) + 1), date=today, chair=d["chair"], signal=sig, params=p, hold=hold, stage=stage,
