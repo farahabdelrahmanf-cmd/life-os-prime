@@ -19,6 +19,7 @@ START, COST = 100.0, 0.0005
 LIMITS = dict(risk_per_trade=0.01, max_position=0.50, max_open=2, max_new_per_day=2, stop_min=0.005, stop_max=0.08,
               target_r_min=1.0, target_r_max=5.0, max_hold=5, day_loss=0.02, week_loss=0.05, total_loss=0.10)
 STOCKS = "SPY QQQ IWM AAPL MSFT NVDA AMZN GOOGL META TSLA AMD INTC F BAC T PFE CCL SOFI PLTR KO XOM JPM WMT DIS UBER".split()
+FUNDS = {"SPY", "QQQ", "IWM"}
 ROTATE = "SPY QQQ IWM VEA GLD TLT".split()
 UNIVERSE = list(dict.fromkeys(STOCKS + ROTATE))
 BOOKS = {
@@ -396,7 +397,7 @@ def decide(s, d, now):
     if len(orders) > LIMITS["max_new_per_day"] or len(orders) + len(b["positions"]) > LIMITS["max_open"]:
         raise Stop("at most %d open positions" % LIMITS["max_open"])
     seen = {p["symbol"] for p in b["positions"]}
-    flagged = {(x["symbol"], x["setup"]) for x in s["shadows"] if x["for_session"] == day}
+    flagged = {(x["symbol"], x["setup"]): x["stop_pct"] for x in s["shadows"] if x["for_session"] == day}
     for od in orders:
         x = od.get("symbol")
         if x in seen:
@@ -406,10 +407,21 @@ def decide(s, d, now):
         sp, tr, mh = float(od["stop_pct"]), float(od["target_r"]), int(od["max_hold"])
         if not LIMITS["stop_min"] <= sp <= LIMITS["stop_max"]:
             raise Stop("%s stop distance %.1f%% is outside the limits" % (x, sp * 100))
+        if sp < flagged[x, od["setup"]] - 0.0005:
+            raise Stop("%s stop is tighter than its normal swings (%.1f%%). A tight stop buys a bigger position that a price jump can hurt more." % (x, flagged[x, od["setup"]] * 100))
         if not LIMITS["target_r_min"] <= tr <= LIMITS["target_r_max"] or not 1 <= mh <= LIMITS["max_hold"]:
             raise Stop("%s target or holding time is outside the limits" % x)
         if not od.get("why") or not od.get("sceptic"):
             raise Stop("%s needs a reason and the sceptic's case" % x)
+        if x not in FUNDS:
+            until = day
+            for _ in range(mh - 1):
+                until = next_session(until)
+            e = od.get("earnings") or {}
+            if not str(e.get("source", "")).startswith("https://") or len(str(e.get("date", ""))) != 10:
+                raise Stop("%s needs its next earnings date and a link to where it was found" % x)
+            if dt.date.fromisoformat(e["date"]).isoformat() <= until:
+                raise Stop("%s reports earnings on %s, before the trade could end on %s" % (x, e["date"], until))
         seen.add(x)
         ok.append(dict(symbol=x, setup=od["setup"], stop_pct=sp, target_r=tr, max_hold=mh, why=od["why"], sceptic=od["sceptic"]))
         for sh in s["shadows"]:

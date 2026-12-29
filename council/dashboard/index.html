@@ -51,11 +51,13 @@ table{width:100%;border-collapse:collapse;font-size:15px;margin-top:12px}th{text
 th,td{padding:9px 10px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}.n{text-align:right}
 .scroll{overflow-x:auto}
 article{padding-block:14px;border-bottom:1px solid var(--line)}article h3{margin:0 0 4px;font-size:17px;line-height:1.3}article p+p{margin-top:6px}
-.tag{font-weight:600}
+.tag{font-weight:600}.h{margin:0;font-size:18px}
+.memos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 48px;margin-top:12px}.memos article{border-top:1px solid var(--line);border-bottom:0}.memos .q{font-weight:600}
+.memos details p{margin-top:6px}
 summary{cursor:pointer;font-weight:600;padding-block:12px;min-height:44px}
 ul{margin:8px 0 0;padding-left:20px}li{margin-block:4px}
 a{color:inherit}
-@media(max-width:900px){header,.two{grid-template-columns:minmax(0,1fr)}.desks{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){header,.two,.memos{grid-template-columns:minmax(0,1fr)}.desks{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.room{background:linear-gradient(var(--wall) 0 260px,var(--floor) 260px)}.sky{display:grid;height:auto;gap:10px}.sky svg{height:96px;width:100%}.clock{gap:4px}.desks{gap:16px 10px}.say{font-size:13px;padding:8px 10px;min-height:106px}.say span{-webkit-line-clamp:5}.plate{padding-inline:8px;font-size:13px}.board{padding:10px}
 .stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--soft)}}
 @media(prefers-reduced-motion:reduce){.working .arm{animation:none}}
@@ -82,6 +84,12 @@ a{color:inherit}
  <div id="plot"></div>
  <table class="stack"><thead><tr><th>Strategy</th><th class="n">Value now</th><th class="n">Return</th><th class="n">Last session</th><th class="n">Trades closed</th></tr></thead><tbody id="books"></tbody></table></section>
 <section class="two"><div><h2 id="dh">Next decision</h2><div id="decision"></div></div><div><h2>What the council has learned</h2><div id="lessons"></div></div></section>
+<section id="research" hidden><h2 id="rh">Today's research</h2><p id="rsum" style="max-width:75ch"></p>
+ <div class="memos" id="memos"></div>
+ <div class="two" style="margin-top:36px"><div><h3 class="h">Where they challenged each other</h3><div id="chal"></div></div><div><h3 class="h">What the team decided</h3><div id="dec"></div></div></div>
+ <div class="two" style="margin-top:36px"><div><h3 class="h">Whose forecasts are any good?</h3><p class="soft">Each forecast is scored against how often a move that size normally happens. Above zero beats that.</p>
+ <table class="stack"><thead><tr><th>Researcher</th><th class="n">Scored</th><th class="n">Waiting</th><th class="n">Score</th></tr></thead><tbody id="fc"></tbody></table></div>
+ <div><h3 class="h">Ideas tested on past prices</h3><p class="soft" id="labn"></p><div id="lab"></div></div></div></section>
 <section class="two"><div><h2>Is its judgement any good?</h2><p class="soft">Every setup the screen flags is followed to the end, taken or not. Results are in multiples of the money risked, after costs.</p>
  <table class="stack"><thead><tr><th>Group</th><th class="n">Finished</th><th class="n">Average</th><th class="n">Winners</th></tr></thead><tbody id="scores"></tbody></table></div>
  <div><h2>Before the council started</h2><p class="soft">The same setups over the past five years. A setup only matters if it beats the same trade taken on any day.</p>
@@ -144,7 +152,20 @@ function render(){const c=S.books.council,x=S.books.index,cv=c.equity.at(-1)??10
  $('trades').innerHTML=o.length+t.length?'<table class="stack"><thead><tr><th>Stock</th><th class="n">Bought</th><th class="n">Sold</th><th class="n">Size</th><th class="n">Result</th></tr></thead><tbody>'+[...o,...t].map(row).join('')+'</tbody></table>':'<p class="soft">No trades yet. Locked-in orders fill at the next US open.</p>';
  const m=S.limits,pp=v=>Math.round(v*100)+'%';$('limits').innerHTML=[`Risk at most ${pp(m.risk_per_trade)} of the account on one trade`,`Put at most ${pp(m.max_position)} of the account in one stock`,`Hold at most ${m.max_open} trades at once, for up to ${m.max_hold} sessions`,`Sit out after losing ${pp(m.day_loss)} in a session or ${pp(m.week_loss)} over five`,`Stop completely when down ${pp(m.total_loss)}, until you restart it`,'No borrowing, short selling, options or crypto'].map(v=>`<li>${v}</li>`).join('');
  const p=S.playbook.at(-1);$('play').innerHTML=`<ul>${p.rules.map(r=>`<li>${E(r)}</li>`).join('')}</ul><p class="soft" style="margin-top:10px;font-size:14px">Version ${p.version}: ${E(p.change.toLowerCase())}</p>`;
- chart();label()}
+ research();chart();label()}
+const who=k=>(A.find(a=>a[0]==k)||[,k])[1];
+const links=a=>a.map(u=>/^https:\/\//.test(u)?`<a href="${E(u)}">${E(new URL(u).hostname.replace(/^www\./,''))}</a>`:'lab test '+E(u)).join(', ');
+const idea=t=>{const p=t.params;return{breakout:`Buy a new ${p.n}-day high`,dip:`Buy a sharp dip (${p.n}-day RSI under ${p.level}${p.trend?', in an uptrend':''})`,trend:`Buy when price crosses above its ${p.n}-day average`,momentum:`Buy monthly after a ${p.n}-day rise${p.least?' of '+p.least*100+'%':''}`,drop:`Buy after a ${p.size*100}% fall in ${p.days} ${p.days==1?'day':'days'}`,month_end:p.before?`Buy ${p.before} ${p.before==1?'session':'sessions'} before the last of the month`:'Buy on the last session of the month'}[t.signal]+`, hold ${t.hold} ${t.hold==1?'day':'days'}`};
+function research(){const r=S.research,m=r?.meetings.at(-1);$('research').hidden=!m;if(!m)return;
+ $('rh').textContent='Research meeting, '+day(m.date);$('rsum').textContent=m.summary;
+ const lens={past:'Looking back',present:'Right now',future:'Looking ahead'};
+ $('memos').innerHTML=r.memos.filter(x=>x.date==m.date).map(x=>`<article><p class="soft">${who(x.chair)}. ${lens[x.lens]}.</p><p class="q">${E(x.question)}</p><p>${E(x.finding)}</p>${x.first_finding?'<p class="tag">Corrected after a challenge in the meeting.</p>':''}<details><summary>Doubts and sources</summary>${x.first_finding?`<p>First version: ${E(x.first_finding)}</p>`:''}<p>Confidence: ${x.confidence}. ${E(x.against)}</p><p>Limits: ${E(x.limits)}</p><p class="soft">Sources: ${links(x.sources)}</p></details></article>`).join('');
+ const oc={conceded:'Conceded',defended:'Stood by it',unresolved:'Still open'};
+ $('chal').innerHTML=m.challenges.map(c=>`<article><p><b>${who(c.from)} to ${who(c.to)}:</b> ${E(c.challenge)}</p><p><span class="tag">${oc[c.outcome]}.</span> ${E(c.answer)}</p></article>`).join('');
+ $('dec').innerHTML='<ul>'+m.decisions.map(d=>`<li>${E(d)}</li>`).join('')+'</ul>'+(m.open.length?'<p style="margin-top:14px"><b>Still open</b></p><ul>'+m.open.map(d=>`<li>${E(d)}</li>`).join('')+'</ul>':'');
+ $('fc').innerHTML=Object.entries(S.forecast_scores||{}).map(([k,f])=>row([who(k),f.n,f.waiting,f.n?`<span class="${f.edge>0?'up':f.edge<0?'down':''}">${(f.edge>0?'+':'')+f.edge.toFixed(3)}</span>`:'None yet'])).join('');
+ const T=r.trials,ok=T.filter(t=>t.verdict=='passed the sealed test').length;$('labn').textContent=`${T.length} ${T.length==1?'test':'tests'} so far, ${ok||'none'} passed both stages. Every test makes the next one harder to pass.`;
+ $('lab').innerHTML=[...T].reverse().slice(0,8).map(t=>`<article><p><b>${E(idea(t))}</b></p><p><span class="tag">${E(t.verdict[0].toUpperCase()+t.verdict.slice(1))}.</span> ${t.edge==null?'Too few trades to judge.':`${t.edge>0?'Beat':'Trailed'} an average stretch in the same fund by ${Math.abs(t.edge*100).toFixed(2)}% a trade over ${t.n.toLocaleString('en-AU')} trades, charging double costs. Signal strength ${t.t}, needed ${t.bar}.`}</p></article>`).join('')||'<p class="soft">Nothing tested yet.</p>'}
 desks();clock();setInterval(clock,20000);
 fetch('state.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{S=j;render();desks()}).catch(()=>{$('sub').textContent='The ledger did not load. Reload the page to try again.'});
 (async()=>{const db=await window.claude?.use?.('db');if(!db)return;db.doc('live/now').onSnapshot(s=>{if(s.exists){L=s.data();desks();clock()}},()=>{})})();

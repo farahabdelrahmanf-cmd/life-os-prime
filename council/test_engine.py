@@ -26,7 +26,8 @@ def ready(symbol="AAPL"):
 
 
 def order(**k):
-    od = dict(symbol="AAPL", setup="dip", stop_pct=0.02, target_r=1.5, max_hold=2, why="w", sceptic="s")
+    od = dict(symbol="AAPL", setup="dip", stop_pct=0.02, target_r=1.5, max_hold=2, why="w", sceptic="s",
+              earnings=dict(date="2027-01-29", source="https://x.org"))
     od.update(k)
     return dict(for_session=DAYS[0], orders=[od], roles=dict(market="m", news="n", sceptic="s", chair="c"))
 
@@ -149,6 +150,20 @@ class Fresh(unittest.TestCase):
         self.assertEqual(s["start_session"], DAYS[0])
         with self.assertRaises(g.Stop):
             g.brief(s, NOW.replace(hour=15))
+
+
+class ResearchFixes(unittest.TestCase):
+    """Holes the Risk manager found on 29 December."""
+
+    def test_refuses_unknown_or_near_earnings(self):
+        for e in (None, dict(date="2027-01-29"), dict(date="", source="https://x.org"), dict(date=DAYS[1], source="https://x.org")):
+            with self.assertRaises(g.Stop):
+                g.decide(ready(), order(earnings=e), NOW)
+        g.decide(ready(), order(earnings=dict(date=g.next_session(DAYS[1]), source="https://x.org")), NOW)
+
+    def test_refuses_a_stop_tighter_than_normal_swings(self):
+        with self.assertRaises(g.Stop):
+            g.decide(ready(), order(stop_pct=0.006), NOW)
 
 
 class Audit(unittest.TestCase):
