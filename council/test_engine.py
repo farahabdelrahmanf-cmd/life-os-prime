@@ -152,6 +152,40 @@ class Fresh(unittest.TestCase):
             g.brief(s, NOW.replace(hour=15))
 
 
+class Foundations(unittest.TestCase):
+    def test_trend_book_holds_only_above_the_average(self):
+        s, m = ready(), market()
+        g.play_session(s, DAYS[0], m, {})
+        self.assertEqual(s["books"]["trend"]["positions"], [])
+        up = [(r[0], *(v * (1 + i / 1000) for v in r[1:])) for i, r in enumerate(m["SPY"])]
+        s = ready()
+        g.play_session(s, DAYS[0], dict(m, SPY=up), {})
+        self.assertEqual(len(s["books"]["trend"]["positions"]), 1)
+
+    def test_feed_count_is_never_made_up(self):
+        s = ready()
+        self.assertIn("not checked", g.decide(s, order(), NOW)["roles"]["data"])
+        s = ready()
+        s["feeds"] = dict(for_session=DAYS[0], ok=27, total=28)
+        self.assertIn("27 of 28", g.decide(s, order(), NOW)["roles"]["data"])
+
+    def test_backup_restores_exactly_and_refuses_a_broken_ledger(self):
+        import json, os, tempfile
+        with tempfile.TemporaryDirectory() as d:
+            p, s = os.path.join(d, "state.json"), ready()
+            g.play_session(s, DAYS[0], market(), {})
+            g.save(p, s)
+            out = g.backup(p, os.path.join(d, "b")).split(" ")[0]
+            self.assertEqual(open(out).read(), open(p).read())
+            s["books"]["dip"]["equity"].pop()
+            json.dump(s, open(p, "w"))
+            with self.assertRaises(g.Stop):
+                g.backup(p, os.path.join(d, "b"))
+
+    def test_worst_fall(self):
+        self.assertEqual(g.worst_fall([110, 99, 120, 108]), -0.1)
+
+
 class ResearchFixes(unittest.TestCase):
     """Holes the Risk manager found on 29 December."""
 
@@ -186,9 +220,9 @@ class Audit(unittest.TestCase):
         s, m = ready(), market()
         m["_div"] = {("SPY", DAYS[0]): 2, ("SPY", DAYS[1]): 1}
         g.play_session(s, DAYS[0], m, {})
-        a = s["books"]["index"]["equity"][-1]
+        a, qty = s["books"]["index"]["equity"][-1], s["books"]["index"]["positions"][0]["qty"]
         g.play_session(s, DAYS[1], m, {})
-        self.assertAlmostEqual(s["books"]["index"]["equity"][-1] - a, s["books"]["index"]["positions"][0]["qty"], places=3)
+        self.assertAlmostEqual(s["books"]["index"]["equity"][-1] - a, qty, places=3)      # $1 a share, reinvested
         self.assertLess(a, 100)
 
     def test_gap_over_target_fills_at_the_open(self):

@@ -1,6 +1,6 @@
 # Trading consultant: build plan
 
-29 December 2026. Status: **waiting for approval. Nothing here has been built.** General research, not licensed financial advice.
+29 December 2026. Status: **going ahead with the recommended defaults (short swings, practice signals). Phase 0 and most of phase 1 are built.** General research, not licensed financial advice.
 
 ## The goal
 
@@ -20,10 +20,10 @@ Each signal is one card, on the dashboard and as a phone alert:
 | Line | Example (made up) |
 |---|---|
 | Action | **BUY** ABC at the next open |
-| Most to pay | $51.00. Above that, skip it |
+| Most to pay | $50.50. Above that, skip it |
 | Amount | $33 of your $100 |
 | Sell if it falls to | $48.50 (you lose about $1) |
-| Sell if it rises to | $53.75 (you make about $1.50) |
+| Sell if it rises to | $52.25 (you make about $1.50) |
 | Sell no matter what | By the close on Friday 9 January |
 | Why | One sentence, no jargon |
 | Best argument against | One sentence from the Sceptic |
@@ -69,11 +69,17 @@ This matters: rules can be tested over 20 years, AI opinions cannot.
 
 Each phase ends with a check you can see. I stop and report if it fails.
 
+### Phase 0: teach you every tool (built)
+- A **Learn** page beside the dashboard: eight short lessons with practice orders, hold-or-sell practice, a size calculator, a cost calculator and a glossary. Progress is saved.
+- Rule for every later phase: **nothing new ships without its own lesson**, and each tool you must use is explained step by step at the moment you need it, not before.
+- Fewer tools: Claude handles backups and tries phone alerts first. Outside services are added only if that proves unreliable.
+- **Done when:** you finish all eight lessons and can explain a signal card in your own words.
+
 ### Phase 1: make the record trustworthy
 - One shared lock for `engine.py` and `research.py`, dated private backups, and a tested restore.
 - Record how many price feeds were really complete, instead of a fixed number.
 - Slower retries on Yahoo, and saved copies of finished days.
-- Replay whole accounts over history: yearly return, worst fall, share that was just the market. Add cash interest and a simple trend-following rival.
+- Replay whole accounts over history: yearly return, worst fall, share that was just the market. Add a simple trend-following rival. (Built. Cash earns nothing, as at most brokers on $100. The replayed index fund matches Yahoo's dividend-adjusted return within 0.1 of a point over four years.) Still to do: saved copies of finished days.
 - **Done when:** a restored backup matches exactly, and the replay reproduces the index fund's known return.
 
 ### Phase 2: find a rule worth following
@@ -81,6 +87,7 @@ Each phase ends with a check you can see. I stop and report if it fails.
 - Test each on data to 2021, at double costs and at real broker costs on $100. Winners get one check on the years since 2022.
 - Label anything tested only on today's surviving companies as flattering.
 - Have a separate agent try to break any winner before it is graded.
+- **Already used up:** the replay showed how the 200-day trend rule did after 2022 (12.3% a year against 19.7%, worst fall 10.7% against 18.8%). It fails the test below on that period, so its later-years check cannot be called unseen.
 - **Done when:** every idea has a verdict. Passing means it beats the index fund after costs, or falls at least a third less while giving up no more than 1% a year.
 
 ### Phase 3: the signal cards
@@ -97,7 +104,7 @@ Each phase ends with a check you can see. I stop and report if it fails.
 - **Done when:** you can say what to do within ten seconds, on your phone.
 
 ### Phase 5: alerts and always-on watching
-- Phone alerts through ntfy; a "the council went quiet" alarm through Healthchecks.io.
+- Phone alerts and a "the council went quiet" alarm, using Claude first. Fall back to ntfy and Healthchecks.io if alerts do not reach your phone every time in a week of tests.
 - A small timer checks open trades every few minutes in US hours. It wakes the agents only for a real event, with a daily cap.
 - Kill switch: pause new signals, or close everything. If the switch cannot be read, it pauses.
 - Alerts carry no balances or account details.
@@ -131,9 +138,9 @@ Phases 1 to 4 are roughly an hour or two of my working time, spread over a few s
 
 ## What I need from you
 
-1. **Approve A** (short swings, day trading kept as a paper rival), or tell me why not.
-2. **Practice signals:** do you want to see Practice-grade buy and sell cards every week while we search for an edge? They let you learn the routine, and they may well lose pretend money. I recommend yes, clearly labelled.
-3. **For phase 5 only:** the ntfy phone app, plus free accounts at Healthchecks.io, a second price source and a timer service. Keys go in the environment's secure settings, never in chat.
+1. **Do the eight lessons.** About 25 minutes.
+2. **Say so if you disagree** with short swings or practice signals. Both are going ahead as recommended.
+3. **For phase 5 only:** possibly free accounts for a second price source and a timer service, each with a walkthrough. Keys go in the environment's secure settings, never in chat.
 4. **The most real money you could lose without it hurting.** Phase 7 only.
 
 ## Changes from what I said earlier

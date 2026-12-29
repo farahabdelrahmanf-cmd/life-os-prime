@@ -11,7 +11,7 @@
 Risk limits live in LIMITS below. The council cannot change them; only the owner can.
 Every fill assumes we pay COST on each side. If a bar touches both stop and target, the stop counts.
 """
-import concurrent.futures as cf, datetime as dt, json, math, os, statistics as st, sys, time, urllib.request
+import concurrent.futures as cf, datetime as dt, json, math, os, statistics as st, sys, time, urllib.request, fcntl, hashlib
 from zoneinfo import ZoneInfo
 
 NY = ZoneInfo("America/New_York")
@@ -24,7 +24,7 @@ ROTATE = "SPY QQQ IWM VEA GLD TLT".split()
 UNIVERSE = list(dict.fromkeys(STOCKS + ROTATE))
 BOOKS = {
     "council": "Council", "index": "Index fund (SPY)", "orb": "Opening-range breakout",
-    "dip": "Dip buyer", "rotate": "Monthly rotation"}
+    "dip": "Dip buyer", "rotate": "Monthly rotation", "trend": "Trend follower"}
 SETUPS = {"breakout": "Closed above its 20-day high", "dip": "Sharp dip inside an uptrend",
           "reclaim": "Closed back above its 20-day average"}
 HOLIDAYS = set("""2026-12-25 2027-01-01 2027-01-18 2027-02-15 2027-03-26 2027-05-31 2027-06-18 2027-07-05
@@ -59,7 +59,7 @@ def last_finished(now):
 # ---------------------------------------------------------------- data
 def _chart(sym, query):
     err = None
-    for host in ("query2", "query1", "query2"):
+    for host, wait in (("query2", 3), ("query1", 10), ("query2", 25), ("query1", 0)):
         try:
             req = urllib.request.Request("https://%s.finance.yahoo.com/v8/finance/chart/%s?%s" % (host, sym, query),
                                          headers={"User-Agent": "Mozilla/5.0"})
@@ -67,7 +67,7 @@ def _chart(sym, query):
                 return json.load(r)["chart"]["result"][0]
         except Exception as e:
             err = e
-            time.sleep(2)
+            time.sleep(wait)
     raise Stop("no price data for %s (%s). Nothing was changed; try again later." % (sym, err))
 
 
@@ -291,8 +291,11 @@ def play_session(s, day, data, bars5):
         for p in b["positions"]:
             paid = p["qty"] * data.get("_div", {}).get((p["symbol"], day), 0)
             if paid:
-                b["cash"] += paid
                 p["div"] = p.get("div", 0) + paid
+                if b is B["index"]:      # the benchmark reinvests, as an index fund investor would
+                    p["qty"] += paid / bar_on(data, p["symbol"], day)[1]
+                else:
+                    b["cash"] += paid
     first = not s["sessions"]
     prev = s["sessions"][-1] if s["sessions"] else None
     # index fund: buy once, hold
@@ -318,6 +321,13 @@ def play_session(s, day, data, bars5):
             sell(B["dip"], p, o, day, "bounced" if c[-1] > sum(c[-5:]) / 5 else "time limit")
     elif c[-1] > sum(c[-200:]) / 200 and rsi(c[-60:], 2) < 10:
         buy(B["dip"], "SPY", o, B["dip"]["cash"], day)
+    # trend follower: hold SPY only while its last close is above its 200-day average
+    if len(c) >= 200:
+        up = c[-1] > sum(c[-200:]) / 200
+        if up and not B["trend"]["positions"]:
+            buy(B["trend"], "SPY", o, B["trend"]["cash"], day)
+        elif not up and B["trend"]["positions"]:
+            sell(B["trend"], B["trend"]["positions"][0], o, day, "fell below its 200-day average")
     # opening-range breakout: the earliest trigger of the day
     hits = [(t, x) for x in STOCKS for t in [orb_trade(bars5.get(x, {}).get(day, []))] if t]
     if hits:
@@ -340,7 +350,7 @@ def play_session(s, day, data, bars5):
         done = step(p, bar_on(data, p["symbol"], day), p["max_hold"])
         if done:
             sell(b, p, done[0], day, done[1])
-    for k in ("index", "rotate", "dip"):
+    for k in ("index", "rotate", "dip", "trend"):
         for p in B[k]["positions"]:
             p["days"] += 1
     # every setup the screen flagged, taken or not
@@ -429,8 +439,9 @@ def decide(s, d, now):
                 sh["taken"] = True
     eq = b["equity"][-1] if b["equity"] else START
     roles = {k: str(v) for k, v in d["roles"].items()}
-    roles["data"] = "%d of %d price feeds are complete to the last close. %d setups flagged." % (
-        len(UNIVERSE), len(UNIVERSE), sum(x["for_session"] == day for x in s["shadows"]))
+    fd = s.get("feeds") or {}
+    roles["data"] = ("%d of %d price feeds are complete to the last close. " % (fd["ok"], fd["total"]) if fd.get("for_session") == day
+                     else "Price feeds were not checked for this decision. ") + "%d setups flagged." % sum(x["for_session"] == day for x in s["shadows"])
     roles["risk"] = ("Passed %d order(s). Most we can lose at the stops: $%.2f." % (
         len(ok), sum(risk_size(eq, b["cash"], o["stop_pct"]) * o["stop_pct"] for o in ok))) if ok else "Nothing to check. No money at risk in new trades."
     rec = dict(for_session=day, locked_at=now.isoformat(timespec="minutes"), at_utc=now.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), orders=ok, roles=roles,
@@ -525,6 +536,7 @@ def brief(s, now):
         raise Stop("the session before %s has not finished yet; run this after 16:20 New York time" % day)
     data = fetch_daily(UNIVERSE, last_finished(now))
     late = [x for x in UNIVERSE if data[x][-1][0] != last_finished(now)]
+    s["feeds"] = dict(for_session=day, ok=len(UNIVERSE) - len(late), total=len(UNIVERSE))
     if late:
         raise Stop("prices for %s stop before %s; try again later" % (", ".join(late), last_finished(now)))
     hist, out = track_record(data), []
@@ -555,9 +567,51 @@ def report(s):
     return "\n".join(out + [json.dumps(scores(s))])
 
 
+def worst_fall(values):
+    peak, worst = START, 0.0
+    for v in values:
+        peak = max(peak, v)
+        worst = min(worst, v / peak - 1)
+    return round(worst, 4)
+
+
+def check(s):
+    """Is this ledger whole? Raises Stop with the first problem found."""
+    days = s["sessions"]
+    if days != sorted(set(days)):
+        raise Stop("sessions are out of order or repeated")
+    for k, b in s["books"].items():
+        if len(b["equity"]) != len(days):
+            raise Stop("%s has %d values for %d sessions" % (k, len(b["equity"]), len(days)))
+        if b["cash"] < -0.01:
+            raise Stop("%s has negative cash" % k)
+        ids = [t["id"] for t in b["trades"]]
+        if len(ids) != len(set(ids)):
+            raise Stop("%s has a repeated trade" % k)
+    if set(s["books"]) != set(BOOKS):
+        raise Stop("the list of books has changed")
+    return "%d sessions, %d trades, %d decisions" % (len(days), sum(len(b["trades"]) for b in s["books"].values()), len(s["decisions"]))
+
+
+def backup(path, folder):
+    """Dated copy, read back and compared before it counts."""
+    s = json.load(open(path))
+    note = check(s)
+    os.makedirs(folder, exist_ok=True)
+    out = os.path.join(folder, "state-%s.json" % (s["sessions"][-1] if s["sessions"] else "start"))
+    raw = open(path, "rb").read()
+    with open(out, "wb") as f:
+        f.write(raw)
+    if open(out, "rb").read() != raw:
+        raise Stop("the backup does not match the ledger")
+    return "%s (%s, sha256 %s)" % (out, note, hashlib.sha256(raw).hexdigest())
+
+
 def save(path, s):
     s["updated"] = dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes")
     s["scores"] = scores(s)
+    for b in s["books"].values():
+        b["worst_fall"] = worst_fall(b["equity"])
     tmp = path + ".tmp"
     with open(tmp, "w") as f:
         json.dump(s, f, separators=(",", ":"))
@@ -565,11 +619,17 @@ def save(path, s):
 
 
 def main(a):
-    if len(a) < 2 or a[0] not in ("init", "settle", "brief", "decide", "lesson", "report"):
+    if len(a) < 2 or a[0] not in ("init", "settle", "brief", "decide", "lesson", "report", "check", "backup"):
         print(__doc__)
         return 2
     cmd, path, now = a[0], a[1], dt.datetime.now(NY)
+    os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+    lock = open(path + ".lock", "w")
+    fcntl.flock(lock, fcntl.LOCK_EX)      # shared with research.py: one writer at a time
     try:
+        if cmd in ("check", "backup"):
+            print(check(json.load(open(path))) if cmd == "check" else backup(path, a[2]))
+            return 0
         if cmd == "init":
             if os.path.exists(path):
                 raise Stop("%s already exists; refusing to overwrite the ledger" % path)

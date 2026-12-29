@@ -8,7 +8,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0c1a1c);--ink:light-dark(#10262a,#e9f1f0);--soft:light-dark(#4b6267,#9fb5b6);--line:light-dark(#d5dfe0,#2a4145);--panel:light-dark(#fff,#132629);
 --wall:light-dark(#0f5c66,#0a3a42);--floor:light-dark(#f0b384,#5a3a2c);--sun:#ffd34d;--sky1:light-dark(#ffb98a,#132a4a);--sky2:light-dark(#ffe3b8,#2d4a72);--sea:light-dark(#2f8f9d,#12344a);--desk:light-dark(#fff8f0,#d9c7b8);--deskside:light-dark(#d98f5e,#3f271c);
 --up:light-dark(#00713f,#4fd08d);--down:light-dark(#b3261e,#ff8f86);
---council:light-dark(#257de0,#338ced);--index:light-dark(#f47230,#e76624);--orb:light-dark(#00b894,#00a888);--dip:light-dark(#f2a600,#d28e05);--rotate:light-dark(#ee7fac,#e24d8b)}
+--council:light-dark(#257de0,#338ced);--index:light-dark(#f47230,#e76624);--orb:light-dark(#00b894,#00a888);--dip:light-dark(#f2a600,#d28e05);--rotate:light-dark(#ee7fac,#e24d8b);--trend:light-dark(#008a17,#0aac23)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
@@ -45,6 +45,20 @@ section{padding-block:36px;border-top:1px solid var(--line)}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 48px}
 #chart{width:100%;height:320px;display:block;margin-top:12px;touch-action:pan-y}
 #chart text{font:13px Figtree,sans-serif;fill:var(--soft)}
+nav{display:flex;gap:6px;padding-block:14px 0}nav button,.ls button{appearance:none;font:inherit;color:inherit;cursor:pointer;background:none;border:0}
+nav button{padding:10px 14px;border-radius:8px;font-weight:600;min-height:44px}nav button[aria-current=page]{background:var(--wall);color:#fff}
+nav button:focus-visible,#v-learn :is(button,input,a):focus-visible{outline:3px solid var(--council);outline-offset:2px}
+.course{display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr);gap:20px 56px;padding-block:24px 48px;align-items:start}
+.ls{list-style:none;margin:0;padding:0}.ls li{margin:0;border-bottom:1px solid var(--line)}.ls button{width:100%;text-align:left;padding:11px 10px;min-height:44px;display:flex;justify-content:space-between;gap:10px}
+.ls button[aria-current=step]{font-weight:800;background:light-dark(#fdebdc,#33251e)}.ls small{font-size:14px;font-weight:400;color:var(--soft)}
+.les{max-width:680px}.les p,.les ul,.les ol{margin-top:12px}.les ol{padding-left:22px}.les h3{margin:26px 0 0;font-size:18px}
+.btn{appearance:none;font:inherit;font-weight:600;min-height:44px;padding:9px 18px;border-radius:8px;border:1px solid var(--wall);background:var(--wall);color:#fff;cursor:pointer}.btn.alt{background:none;color:inherit;border-color:var(--soft)}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.sig{border:1px solid var(--line);border-top:6px solid var(--wall);border-radius:8px;padding:6px 18px 14px;margin-top:18px;background:var(--panel)}
+.sig dl{margin:0}.sig dl div{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr);gap:12px;padding-block:9px;border-bottom:1px solid var(--line)}.sig dl div:last-child{border:0}.sig dt{color:var(--soft)}.sig dd{margin:0;font-weight:600}.sig dd small{display:block;font-weight:400;font-size:15px;margin-top:3px}
+.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:16px;margin-top:18px;border:0;padding:0}.f label{display:block;font-weight:600;font-size:15px}.f input,.f select{font:inherit;width:100%;margin-top:5px;padding:9px 11px;min-height:44px;border:1px solid var(--soft);border-radius:8px;background:var(--panel);color:var(--ink)}
+.res{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);min-height:52px}.res:empty{border:0;min-height:0;margin:0;padding:0}.big{font-size:26px;font-weight:800;line-height:1.2}
+.path{width:100%;height:220px;display:block;margin-top:14px}.path text{font:14px Figtree,sans-serif;fill:var(--soft)}
 .legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;margin-top:8px}.legend i{display:inline-block;width:16px;height:3px;border-radius:2px;margin-right:7px;vertical-align:middle}
 #tip{min-height:24px;font-size:14px;margin-top:8px}
 table{width:100%;border-collapse:collapse;font-size:15px;margin-top:12px}th{text-align:left;font-weight:600;color:var(--soft);font-size:14px}
@@ -57,12 +71,16 @@ article{padding-block:14px;border-bottom:1px solid var(--line)}article h3{margin
 summary{cursor:pointer;font-weight:600;padding-block:12px;min-height:44px}
 ul{margin:8px 0 0;padding-left:20px}li{margin-block:4px}
 a{color:inherit}
-@media(max-width:900px){header,.two,.memos{grid-template-columns:minmax(0,1fr)}.desks{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.course{grid-template-columns:minmax(0,1fr)}header,.two,.memos{grid-template-columns:minmax(0,1fr)}.desks{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.room{background:linear-gradient(var(--wall) 0 260px,var(--floor) 260px)}.sky{display:grid;height:auto;gap:10px}.sky svg{height:96px;width:100%}.clock{gap:4px}.desks{gap:16px 10px}.say{font-size:13px;padding:8px 10px;min-height:106px}.say span{-webkit-line-clamp:5}.plate{padding-inline:8px;font-size:13px}.board{padding:10px}
 .stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--soft)}}
 @media(prefers-reduced-motion:reduce){.working .arm{animation:none}}
 </style></head><body>
-<header class="wrap"><div><h1 id="title">Trading council</h1><p class="soft" id="sub">Loading the ledger…</p></div><dl class="keys" id="keys"></dl></header>
+<nav class="wrap" aria-label="Pages"><button id="n-today" aria-current="page">Today</button><button id="n-learn">Learn</button></nav>
+<div id="v-learn" class="wrap" hidden><div style="padding-top:22px"><h1>Learn your trading desk</h1><p class="soft" style="margin-top:10px" id="lp"></p></div>
+<div class="course"><ol class="ls" id="ls"></ol><div class="les" id="les"></div></div>
+<section><h2>Words you will meet</h2><dl id="gl" class="two" style="gap:14px 48px;margin:12px 0 0"></dl></section></div>
+<div id="v-today"><header class="wrap"><div><h1 id="title">Trading council</h1><p class="soft" id="sub">Loading the ledger…</p></div><dl class="keys" id="keys"></dl></header>
 <div class="room"><div class="wrap">
  <div class="sky"><svg id="view" viewBox="0 0 900 132" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Sydney Harbour through the office window">
   <defs><linearGradient id="g" x2="0" y2="1"><stop style="stop-color:var(--sky1)"/><stop offset="1" style="stop-color:var(--sky2)"/></linearGradient></defs>
@@ -82,7 +100,7 @@ a{color:inherit}
 <main class="wrap">
 <section style="border:0"><h2>Paper returns</h2><p class="soft">Each strategy started with a pretend US$100. Beating the index fund is the test.</p>
  <div id="plot"></div>
- <table class="stack"><thead><tr><th>Strategy</th><th class="n">Value now</th><th class="n">Return</th><th class="n">Last session</th><th class="n">Trades closed</th></tr></thead><tbody id="books"></tbody></table></section>
+ <table class="stack"><thead><tr><th>Strategy</th><th class="n">Value now</th><th class="n">Return</th><th class="n">Last session</th><th class="n">Worst fall</th><th class="n">Trades closed</th></tr></thead><tbody id="books"></tbody></table></section>
 <section class="two"><div><h2 id="dh">Next decision</h2><div id="decision"></div></div><div><h2>What the council has learned</h2><div id="lessons"></div></div></section>
 <section id="research" hidden><h2 id="rh">Today's research</h2><p id="rsum" style="max-width:75ch"></p>
  <div class="memos" id="memos"></div>
@@ -97,13 +115,14 @@ a{color:inherit}
 <section><h2>The council's trades</h2><div id="trades"></div></section>
 <section class="two"><div><h2>Limits no agent can change</h2><ul id="limits"></ul></div><div><h2>Current playbook</h2><div id="play"></div></div></section>
 <p class="soft" style="padding-block:4px 40px;font-size:14px">Paper trading only: no real money or broker is connected. Prices come from Yahoo's free, unofficial feed. Fills assume a cost of 0.05% each way and count the stop first when a day touches both stop and target. This is software, not licensed financial advice.</p>
-</main>
+</main></div>
+<script src="learn.js" defer></script>
 <script>
 {
 const $=i=>document.getElementById(i),E=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const usd=v=>(v<0?'-':'')+'$'+Math.abs(v).toFixed(2),pc=v=>(v>0?'+':'')+v.toFixed(2)+'%',cls=v=>v>.004?'up':v<-.004?'down':'';
 const day=d=>new Date(d+'T12:00:00').toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short'});
-const R=v=>v==null?'No results yet':(v>0?'+':'')+v.toFixed(2)+'×',names={council:'Council',index:'Index fund',orb:'Opening breakout',dip:'Dip buyer',rotate:'Monthly rotation'};
+const R=v=>v==null?'No results yet':(v>0?'+':'')+v.toFixed(2)+'×',names={council:'Council',index:'Index fund',orb:'Opening breakout',dip:'Dip buyer',rotate:'Monthly rotation',trend:'Trend follower'};
 const A=[['data','Data checker','Checks every price feed','#5a7fd6','#3a2418','#e8b48e','bars'],['market','Market analyst','Reads the setups','#e2583e','#1d1a1a','#8a5a3c','line'],['news','News reader','Checks the headlines','#f2b632','#a5552a','#f2c9a6','text'],['sceptic','Sceptic','Argues against every trade','#6b4a8f','#c9c4bd','#e8b48e','cross'],['risk','Risk manager','Fixed code with a veto','#1f8a70','#1d1a1a','#5e3a26','shield'],['chair','Chair','Makes the call','#173f49','#6b3a1e','#c98d63','tick'],['coach','Coach','Turns results into lessons','#d9698f','#2b1a12','#f2c9a6','book']];
 const screen={bars:'<path d="M8 28V18h6v10M18 28V10h6v18M28 28V15h6v13M38 28V6h6v22" fill="#7fe0d0"/>',line:'<path d="M6 26l10-8 8 5 10-13 12 4" fill="none" stroke="#ffd34d" stroke-width="3"/>',text:'<path d="M7 9h36M7 16h30M7 23h34" stroke="#fff" stroke-width="3"/>',cross:'<path d="M16 8l18 18M34 8L16 26" stroke="#ff9d8a" stroke-width="4"/>',shield:'<path d="M25 5l13 5v8q0 8-13 12Q12 26 12 18v-8z" fill="#7fe0d0"/>',tick:'<path d="M12 18l9 9 17-19" fill="none" stroke="#7fe0d0" stroke-width="5"/>',book:'<path d="M8 8q9-3 17 2 8-5 17-2v18q-9-3-17 2-8-5-17-2z" fill="#ffd34d"/>'};
 const person=([k,,,shirt,hair,skin,scr])=>`<svg viewBox="0 0 220 118" aria-hidden="true"><path d="M52 112q-2-46 34-48q38 2 36 48z" fill="${shirt}"/><path d="M98 66q24 6 24 46h-16z" fill="#000" opacity=".12"/><path d="M78 56h17v13q-8 7-17 0z" fill="${skin}"/><circle cx="87" cy="40" r="20" fill="${skin}"/><path d="${{market:'M66 42q-4-28 22-27 25 0 20 27-6-14-20-15-14 1-22 15z',news:'M65 58q-8-44 23-44 30 0 22 44-6-2-5-20-10-3-18-11-8 10-17 11 1 18-5 20z',sceptic:'M67 37q0-22 20-22t20 22q-8-10-20-10t-20 10z',risk:'M68 34q3-18 19-18t19 18z',coach:'M66 42q-5-28 21-28t21 28q-8-12-21-13-13 1-21 13zM80 14a9 8 0 1 1 14 0z'}[k]||'M66 40q-2-26 21-26 24 0 21 26-7-6-10-14-14 6-24 2-5 4-8 12z'}" fill="${hair}"/><g fill="#10262a"><circle cx="82" cy="42" r="2.2"/><circle cx="97" cy="42" r="2.2"/></g>${k=='sceptic'?'<path d="M75 42a7 7 0 1 0 14 0a7 7 0 1 0-14 0M90 42a7 7 0 1 0 14 0a7 7 0 1 0-14 0" fill="none" stroke="#10262a" stroke-width="2"/><path d="M84 53h9" stroke="#10262a" stroke-width="2"/>':'<path d="M84 51q6 5 11 0" fill="none" stroke="#10262a" stroke-width="2"/>'}<rect x="138" y="42" width="62" height="46" rx="4" fill="#10262a"/><g transform="translate(144 48)">${screen[scr]}</g><path d="M163 88h12v12h-12z" fill="#10262a"/><path d="M0 100h220v18H0z" style="fill:var(--desk)"/><path d="M96 95h34v6H96z" fill="#8fa3a6"/><path class="arm" d="M68 84q8 16 34 12" fill="none" stroke="${skin}" stroke-width="9" stroke-linecap="round"/><path class="arm b" d="M112 82q8 8 8 13" fill="none" stroke="${skin}" stroke-width="9" stroke-linecap="round"/><path d="M18 86h14v14H18z" fill="${shirt}"/><path d="M32 90q8 0 0 7" fill="none" stroke="${shirt}" stroke-width="3"/></svg>`;
@@ -138,9 +157,9 @@ function row(c){return'<tr>'+c.map((v,i)=>`<td${i?' class="n"':''}>${v}</td>`).j
 function label(){document.querySelectorAll('.stack td').forEach(c=>c.dataset.l=c.closest('table').rows[0].cells[c.cellIndex]?.textContent||'')}
 function render(){const c=S.books.council,x=S.books.index,cv=c.equity.at(-1)??100,iv=x.equity.at(-1)??100,n=S.sessions.length,gap=cv-iv,d=last();
  $('title').textContent=!n?`The council starts trading on ${day(S.start_session)}`:Math.abs(gap)<.005?'The council is level with the index fund':`The council is ${usd(Math.abs(gap))} ${gap>0?'ahead of':'behind'} the index fund`;
- $('sub').textContent=n?`${n} ${n==1?'session':'sessions'} so far, to the close on ${day(S.sessions.at(-1))}. ${c.trades.length<100?'Under 100 trades, any lead or loss can easily be luck.':''}`:'Seven agents, a pretend US$100 and four rival strategies to beat. No real money.';
+ $('sub').textContent=n?`${n} ${n==1?'session':'sessions'} so far, to the close on ${day(S.sessions.at(-1))}. ${c.trades.length<100?'Under 100 trades, any lead or loss can easily be luck.':''}`:'Seven agents, a pretend US$100 and five rival strategies to beat. No real money.';
  const ld=n?cv-(c.equity.at(-2)??100):0;$('keys').innerHTML=[['Council',usd(cv),''],['Index fund',usd(iv),''],['Last session',n?(ld>0?'+':'')+usd(ld):'None yet',cls(ld)]].map(k=>`<div><dt>${k[0]}</dt><dd class="${k[2]}">${k[1]}</dd></div>`).join('');
- $('books').innerHTML=Object.keys(names).map(k=>{const b=S.books[k],v=b.equity.at(-1)??100,p=b.equity.length?v-(b.equity.at(-2)??100):0;return row([names[k],usd(v),`<span class="${cls(v-100)}">${pc(v-100)}</span>`,`<span class="${cls(p)}">${b.equity.length?(p>0?'+':'')+usd(p):'None yet'}</span>`,b.trades.length])}).join('');
+ $('books').innerHTML=Object.keys(names).map(k=>{const b=S.books[k],v=b.equity.at(-1)??100,p=b.equity.length?v-(b.equity.at(-2)??100):0;return row([names[k],usd(v),`<span class="${cls(v-100)}">${pc(v-100)}</span>`,`<span class="${cls(p)}">${b.equity.length?(p>0?'+':'')+usd(p):'None yet'}</span>`,b.equity.length?(b.worst_fall?pc(b.worst_fall*100):'None'):'None yet',b.trades.length])}).join('');
  $('dh').textContent=d?(S.pending?'Locked in for ':'Decision for ')+day(d.for_session):'Next decision';
  $('decision').innerHTML=d?(d.orders.length?d.orders.map(o=>`<article><h3>Buy ${E(o.symbol)}: ${E((S.setups[o.setup]||o.setup).toLowerCase())}</h3><p>${E(o.why)}</p><p class="soft">Sceptic: ${E(o.sceptic)}</p><p>Out if it falls ${(o.stop_pct*100).toFixed(1)}%, at a gain of ${(o.stop_pct*o.target_r*100).toFixed(1)}%, or after ${o.max_hold} ${o.max_hold==1?'session':'sessions'}.</p></article>`).join(''):`<article><h3>No trade</h3><p>${E(d.no_trade_reason)}</p></article>`)+(d.sources?.length?`<details><summary>Sources checked</summary><ul>${d.sources.map(u=>/^https:\/\//.test(u)?`<li><a href="${E(u)}">${E(new URL(u).hostname)}</a></li>`:`<li>${E(u)}</li>`).join('')}</ul></details>`:''):'<p class="soft">The first meeting has not happened yet.</p>';
  const ls={idea:'Still testing',supported:'Backed by results',rejected:'Proved wrong'};
