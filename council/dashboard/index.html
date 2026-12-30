@@ -56,6 +56,7 @@ nav button:focus-visible,#v-learn :is(button,input,a):focus-visible{outline:3px 
 .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
 .sig{border:1px solid var(--line);border-top:6px solid var(--wall);border-radius:8px;padding:6px 18px 14px;margin-top:18px;background:var(--panel)}
 .sig dl{margin:0}.sig dl div{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr);gap:12px;padding-block:9px;border-bottom:1px solid var(--line)}.sig dl div:last-child{border:0}.sig dt{color:var(--soft)}.sig dd{margin:0;font-weight:600}.sig dd small{display:block;font-weight:400;font-size:15px;margin-top:3px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:0 24px;align-items:start}.cards .sig{max-width:680px}.sig h3{font-size:24px;font-weight:800;line-height:1.2;margin:10px 0 6px}.link{appearance:none;font:inherit;color:inherit;background:none;border:0;padding:11px 0;text-decoration:underline;cursor:pointer}.cards :is(button,a):focus-visible{outline:3px solid var(--council);outline-offset:2px}
 .f{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:16px;margin-top:18px;border:0;padding:0}.f label{display:block;font-weight:600;font-size:15px}.f input,.f select{font:inherit;width:100%;margin-top:5px;padding:9px 11px;min-height:44px;border:1px solid var(--soft);border-radius:8px;background:var(--panel);color:var(--ink)}
 .res{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);min-height:52px}.res:empty{border:0;min-height:0;margin:0;padding:0}.big{font-size:26px;font-weight:800;line-height:1.2}
 .path{width:100%;height:220px;display:block;margin-top:14px}.path text{font:14px Figtree,sans-serif;fill:var(--soft)}
@@ -72,7 +73,7 @@ summary{cursor:pointer;font-weight:600;padding-block:12px;min-height:44px}
 ul{margin:8px 0 0;padding-left:20px}li{margin-block:4px}
 a{color:inherit}
 @media(max-width:900px){.course{grid-template-columns:minmax(0,1fr)}header,.two,.memos{grid-template-columns:minmax(0,1fr)}.desks{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:600px){.room{background:linear-gradient(var(--wall) 0 260px,var(--floor) 260px)}.sky{display:grid;height:auto;gap:10px}.sky svg{height:96px;width:100%}.clock{gap:4px}.desks{gap:16px 10px}.say{font-size:13px;padding:8px 10px;min-height:106px}.say span{-webkit-line-clamp:5}.plate{padding-inline:8px;font-size:13px}.board{padding:10px}
+@media(max-width:600px){.sig dl div{grid-template-columns:minmax(0,6.5em) minmax(0,1fr)}.sig{padding-inline:14px}.room{background:linear-gradient(var(--wall) 0 260px,var(--floor) 260px)}.sky{display:grid;height:auto;gap:10px}.sky svg{height:96px;width:100%}.clock{gap:4px}.desks{gap:16px 10px}.say{font-size:13px;padding:8px 10px;min-height:106px}.say span{-webkit-line-clamp:5}.plate{padding-inline:8px;font-size:13px}.board{padding:10px}
 .stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--soft)}}
 @media(prefers-reduced-motion:reduce){.working .arm{animation:none}}
 </style></head><body>
@@ -80,7 +81,8 @@ a{color:inherit}
 <div id="v-learn" class="wrap" hidden><div style="padding-top:22px"><h1>Learn your trading desk</h1><p class="soft" style="margin-top:10px" id="lp"></p></div>
 <div class="course"><ol class="ls" id="ls"></ol><div class="les" id="les"></div></div>
 <section><h2>Words you will meet</h2><dl id="gl" class="two" style="gap:14px 48px;margin:12px 0 0"></dl></section></div>
-<div id="v-today"><header class="wrap"><div><h1 id="title">Trading council</h1><p class="soft" id="sub">Loading the ledger…</p></div><dl class="keys" id="keys"></dl></header>
+<div id="v-today"><header class="wrap"><div><h1 id="title">Trading council</h1><p id="todo"></p><p class="soft" id="sub">Loading the ledger…</p></div><dl class="keys" id="keys"></dl></header>
+<section class="wrap" style="border:0;padding-top:0" aria-label="Buy and sell cards"><div class="cards" id="cards"></div><div id="cardlog"></div></section>
 <div class="room"><div class="wrap">
  <div class="sky"><svg id="view" viewBox="0 0 900 132" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Sydney Harbour through the office window">
   <defs><linearGradient id="g" x2="0" y2="1"><stop style="stop-color:var(--sky1)"/><stop offset="1" style="stop-color:var(--sky2)"/></linearGradient></defs>
@@ -117,6 +119,7 @@ a{color:inherit}
 <p class="soft" style="padding-block:4px 40px;font-size:14px">Paper trading only: no real money or broker is connected. Prices come from Yahoo's free, unofficial feed. Fills assume a cost of 0.05% each way and count the stop first when a day touches both stop and target. This is software, not licensed financial advice.</p>
 </main></div>
 <script src="learn.js" defer></script>
+<script src="cards.js" defer></script>
 <script>
 {
 const $=i=>document.getElementById(i),E=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -156,8 +159,8 @@ function chart(){const n=S.sessions.length,P=$('plot');if(!n){P.innerHTML=`<p st
 function row(c){return'<tr>'+c.map((v,i)=>`<td${i?' class="n"':''}>${v}</td>`).join('')+'</tr>'}
 function label(){document.querySelectorAll('.stack td').forEach(c=>c.dataset.l=c.closest('table').rows[0].cells[c.cellIndex]?.textContent||'')}
 function render(){const c=S.books.council,x=S.books.index,cv=c.equity.at(-1)??100,iv=x.equity.at(-1)??100,n=S.sessions.length,gap=cv-iv,d=last();
- $('title').textContent=!n?`The council starts trading on ${day(S.start_session)}`:Math.abs(gap)<.005?'The council is level with the index fund':`The council is ${usd(Math.abs(gap))} ${gap>0?'ahead of':'behind'} the index fund`;
- $('sub').textContent=n?`${n} ${n==1?'session':'sessions'} so far, to the close on ${day(S.sessions.at(-1))}. ${c.trades.length<100?'Under 100 trades, any lead or loss can easily be luck.':''}`:'Seven agents, a pretend US$100 and five rival strategies to beat. No real money.';
+ const lead=!n?`The council starts trading on ${day(S.start_session)}`:Math.abs(gap)<.005?'The council is level with the index fund':`The council is ${usd(Math.abs(gap))} ${gap>0?'ahead of':'behind'} the index fund`;if(!S.today)$('title').textContent=lead;
+ $('sub').textContent=n?`${lead} after ${n} ${n==1?'session':'sessions'}, to the close on ${day(S.sessions.at(-1))}. ${c.trades.length<100?'Under 100 trades, any lead or loss can easily be luck.':''}`:'Seven agents, a pretend US$100 and five rival strategies to beat. No real money.';
  const ld=n?cv-(c.equity.at(-2)??100):0;$('keys').innerHTML=[['Council',usd(cv),''],['Index fund',usd(iv),''],['Last session',n?(ld>0?'+':'')+usd(ld):'None yet',cls(ld)]].map(k=>`<div><dt>${k[0]}</dt><dd class="${k[2]}">${k[1]}</dd></div>`).join('');
  $('books').innerHTML=Object.keys(names).map(k=>{const b=S.books[k],v=b.equity.at(-1)??100,p=b.equity.length?v-(b.equity.at(-2)??100):0;return row([names[k],usd(v),`<span class="${cls(v-100)}">${pc(v-100)}</span>`,`<span class="${cls(p)}">${b.equity.length?(p>0?'+':'')+usd(p):'None yet'}</span>`,b.equity.length?(b.worst_fall?pc(b.worst_fall*100):'None'):'None yet',b.trades.length])}).join('');
  $('dh').textContent=d?(S.pending?'Locked in for ':'Decision for ')+day(d.for_session):'Next decision';
@@ -186,7 +189,7 @@ function research(){const r=S.research,m=r?.meetings.at(-1);$('research').hidden
  const T=r.trials,ok=T.filter(t=>t.verdict=='passed the sealed test').length;$('labn').textContent=`${T.length} ${T.length==1?'test':'tests'} so far, ${ok||'none'} passed both stages. Every test makes the next one harder to pass.`;
  $('lab').innerHTML=[...T].reverse().slice(0,8).map(t=>`<article><p><b>${E(idea(t))}</b></p><p><span class="tag">${E(t.verdict[0].toUpperCase()+t.verdict.slice(1))}.</span> ${t.edge==null?'Too few trades to judge.':`${t.edge>0?'Beat':'Trailed'} an average stretch in the same fund by ${Math.abs(t.edge*100).toFixed(2)}% a trade over ${t.n.toLocaleString('en-AU')} trades, charging double costs. Signal strength ${t.t}, needed ${t.bar}.`}</p></article>`).join('')||'<p class="soft">Nothing tested yet.</p>'}
 desks();clock();setInterval(clock,20000);
-fetch('state.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{S=j;render();desks()}).catch(()=>{$('sub').textContent='The ledger did not load. Reload the page to try again.'});
+fetch('state.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{S=j;render();desks();window.ledger=S;window.startCards?.(S)}).catch(()=>{$('sub').textContent='The ledger did not load. Reload the page to try again.'});
 (async()=>{const db=await window.claude?.use?.('db');if(!db)return;db.doc('live/now').onSnapshot(s=>{if(s.exists){L=s.data();desks();clock()}},()=>{})})();
 }
 </script></body></html>

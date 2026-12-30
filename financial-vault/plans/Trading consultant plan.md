@@ -21,9 +21,9 @@ Each signal is one card, on the dashboard and as a phone alert:
 |---|---|
 | Action | **BUY** ABC at the next open |
 | Most to pay | $50.50. Above that, skip it |
-| Amount | $33 of your $100 |
-| Sell if it falls to | $48.50 (you lose about $1) |
-| Sell if it rises to | $52.25 (you make about $1.50) |
+| Amount | $24 of your $100, so even the worst allowed price risks about $1 |
+| Sell if it falls to | $48.50 (you lose $1 or less, unless it jumps past) |
+| Sell if it rises to | $52.25 (you make about $1.07) |
 | Sell no matter what | By the close on Friday 9 January |
 | Why | One sentence, no jargon |
 | Best argument against | One sentence from the Sceptic |
@@ -90,13 +90,14 @@ Each phase ends with a check you can see. I stop and report if it fails.
 - **Already used up:** the replay showed how the 200-day trend rule did after 2022 (12.3% a year against 19.7%, worst fall 10.7% against 18.8%). It fails the test below on that period, so its later-years check cannot be called unseen.
 - **Done when:** every idea has a verdict. Passing means it beats the index fund after costs, or falls at least a third less while giving up no more than 1% a year.
 
-### Phase 3: the signal cards
+### Phase 3: the signal cards (built 30 December 2026, ahead of phase 2)
 - New `council/signals.py`: creates cards, tracks them, and issues hold and sell messages. Pure code, fully tested.
 - Tests cover gaps past the stop, stop and target on the same day, share splits, holidays, missing prices, duplicate alerts and a late reader.
 - Score every signal at the price you could really have got, **including reacting late**, not the perfect price.
-- **Done when:** replaying 2025 and 2026 day by day gives the same signals and exits as the backtest, with no peeking ahead.
+- **Done when:** replaying 2025 and 2026 day by day gives the same signals and exits as the backtest, with no peeking ahead. **Passed:** 2,547 cards over 498 sessions, all identical. A separately written version matched on 5,425 cards. About 1.3% of cards lost more than the planned $1 because the price jumped past the stop.
+- Because phase 2 is not finished, every card is graded Practice.
 
-### Phase 4: the consultant dashboard
+### Phase 4: the consultant dashboard (mostly built with phase 3)
 - Top of page: **what to do today**, in one line. Often that will be "nothing".
 - Then open trades with distance to stop and target, latest signals, and the honest score against the index fund.
 - "I took this" and "I skipped it" buttons, so your own results are tracked separately from the tool's.
