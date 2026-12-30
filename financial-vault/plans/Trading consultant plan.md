@@ -82,7 +82,8 @@ Each phase ends with a check you can see. I stop and report if it fails.
 - Replay whole accounts over history: yearly return, worst fall, share that was just the market. Add a simple trend-following rival. (Built. Cash earns nothing, as at most brokers on $100. The replayed index fund matches Yahoo's dividend-adjusted return within 0.1 of a point over four years.) Still to do: saved copies of finished days.
 - **Done when:** a restored backup matches exactly, and the replay reproduces the index fund's known return.
 
-### Phase 2: find a rule worth following
+### Phase 2: find a rule worth following (done 30 December 2026: none of twelve passed)
+- Results: [[Twelve trading ideas]].
 - Write down **at most 12 ideas before testing any**, each with a reason it should work. Starting list: 200-day trend, monthly fund momentum, dips in an uptrend, drift after earnings, new highs, volatility-sized holding, and the day-trading rules as rivals.
 - Test each on data to 2021, at double costs and at real broker costs on $100. Winners get one check on the years since 2022.
 - Label anything tested only on today's surviving companies as flattering.

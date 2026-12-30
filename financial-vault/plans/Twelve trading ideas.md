@@ -48,3 +48,38 @@ Idea 12 must also beat holding all of its own shares equally. Its list is today'
 - Ideas 1, 7 and 11 are close to rules our lab already failed, using a different measure.
 - All of these are famous. Fame usually shrinks a rule's profit.
 - Tax, dividend withholding and currency conversion are left out. They would hurt the busier rules most.
+
+# Results, 30 December 2026
+
+**None of the twelve passed.** One goes on as a paper trial, one was broken, ten failed. At small-account fees none is worth using. Holding the index fund is still the one to beat.
+
+| # | Name | To 2021, a year (SPY) | Worst fall | 2022 on, a year (SPY) | Verdict | In short |
+|---|---|---|---|---|---|---|
+| 1 | Long-term average | 10.5% (10.7%) | -23.1% | 3.2% (10.6%) | **Failed** | Fell far less than the fund before 2022, then earned 3% a year against 11%. |
+| 2 | One-year trend | 10.8% (10.7%) | -33.7% | 10.2% (10.6%) | **Failed** | The nearest miss. It roughly matched the fund with smaller falls, but not by enough after 2022. |
+| 3 | US or world, else bonds | 10.3% (11.1%) | -33.7% | 5.7% (10.6%) | **Failed** | Strong before 2022, then earned about half as much as the fund. |
+| 4 | Fund rotation | 5.4% (10.8%) | -46.1% | Not reached | **Failed** | Earned half as much as the fund and fell nearly as far. |
+| 5 | Steady risk | 8.5% (10.7%) | -33.4% | Not reached | **Failed** | A smoother ride, but it gave up too much return. |
+| 6 | Four-way trend | 6.5% (10.8%) | -11.4% | Not reached | **Failed** | The smallest falls of all, but it earned 4 points a year less. |
+| 7 | Dip in an uptrend | 3.3% (10.7%) | -15.5% | Not reached | **Failed** | Earned 3% a year. At small-account fees it lost nearly everything. |
+| 8 | Day session only | -39.5% (10.7%) | -100.0% | Not reached | **Failed** | Lost nearly everything, even at low costs. This is the stand-in for day trading. |
+| 9 | New highs | 1.2% (7.6%) | -34.6% | Not reached | **Failed** | Earned 1% a year. |
+| 10 | Sector leaders | 8.2% (7.6%) | -46.0% | 13.3% (10.6%) | **Paper trial** | Beat the fund in both periods, but luck could explain it. Before 2022, simply holding all nine sectors did better. It loses to the fund at small-account fees. |
+| 11 | Turn of the month | 1.1% (10.7%) | -31.6% | Not reached | **Failed** | Earned 1% a year. |
+| 12 | Jump and drift | 31.3% (10.7%) | -57.0% | 36.3% (10.6%) | **Broken** | Looked superb only because our share list is full of today's winners. On well-known companies of 1993 it earned 3.5% a year, and holding them earned 10.7%. |
+
+SPY's own worst fall to 2021 was 55%. Costs here are 0.1% each way. Full figures, including 1% each way: `council/ideas_results.json`.
+
+## How the last two were checked
+
+A separate agent rewrote both rules from this page and matched every figure, so neither result is a coding error.
+
+- **Jump and drift is broken.** The rule is only as good as the share list, and ours was chosen today. On 22 members of the 1993 Dow it made 3.5% a year with a 74% fall. After 2022, removing Intel, AMD and Tesla cuts 36% to 5.5%. The agent also found some evidence in its favour after 2022, so it may be worth another look if we ever get a share list as it stood at the time.
+- **Sector leaders is weak.** It beat only 60% of random three-sector picks before 2022, and only 17 of 75 similar versions beat SPY afterwards. The trial has not started. It earned one because those were the rules written down beforehand, not because we expect it to work.
+
+## What this changes
+
+1. Every buy card stays graded **Practice**.
+2. Our own card history uses the same hand-picked share list, so it is flattering too.
+3. The later-years check is now used up for these ideas. Trying small variations would be fooling ourselves.
+4. Day trading stays off the table: trading twice a day lost nearly everything even at low costs.

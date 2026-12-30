@@ -351,5 +351,204 @@
    }
   }
  },
- "bar": 0.003125
+ "bar": 0.003125,
+ "later": {
+  "1": {
+   "name": "Long-term average",
+   "low": {
+    "start": "2022-01-03",
+    "end": "2026-12-29",
+    "year": 0.0321,
+    "spy_year": 0.1061,
+    "worst": -0.2608,
+    "spy_worst": -0.245,
+    "mix_share": 1.0,
+    "mix_year": 0.1061,
+    "trades_a_year": 2.6166,
+    "route": null,
+    "luck": 0.9483
+   },
+   "small": {
+    "start": "2022-01-03",
+    "end": "2026-12-29",
+    "year": 0.008,
+    "spy_year": 0.1041,
+    "worst": -0.3048,
+    "spy_worst": -0.2503,
+    "mix_share": 1.0,
+    "mix_year": 0.1041,
+    "trades_a_year": 2.6166,
+    "route": null,
+    "luck": 0.9698
+   }
+  },
+  "2": {
+   "name": "One-year trend",
+   "low": {
+    "start": "2022-01-03",
+    "end": "2026-12-29",
+    "year": 0.1018,
+    "spy_year": 0.1061,
+    "worst": -0.1876,
+    "spy_worst": -0.245,
+    "mix_share": 0.7543,
+    "mix_year": 0.0822,
+    "trades_a_year": 0.6038,
+    "route": null,
+    "luck": 0.2024
+   },
+   "small": {
+    "start": "2022-01-03",
+    "end": "2026-12-29",
+    "year": 0.0958,
+    "spy_year": 0.1041,
+    "worst": -0.188,
+    "spy_worst": -0.2503,
+    "mix_share": 0.7382,
+    "mix_year": 0.0791,
+    "trades_a_year": 0.6038,
+    "route": null,
+    "luck": 0.2479
+   }
+  },
+  "3": {
+   "name": "US or world, else bonds",
+   "low": {
+    "start": "2022-01-03",
+    "end": "2026-12-29",
+    "year": 0.0569,
+    "spy_year": 0.1061,
+    "worst": -0.2186,
+    "spy_worst": -0.245,
+    "mix_share": 0.8862,
+    "mix_year": 0.0952,
+    "trades_a_year": 5.0319,
+    "route": null,
+    "luck": 0.8903
+   },
+   "small": {
+    "start": "2022-01-03",
+    "end": "2026-12-29",
+    "year": 0.0096,
+    "spy_year": 0.1041,
+    "worst": -0.2786,
+    "spy_worst": -0.2503,
+    "mix_share": 1.0,
+    "mix_year": 0.1041,
+    "trades_a_year": 5.0319,
+    "route": null,
+    "luck": 0.9895
+   }
+  },
+  "10": {
+   "name": "Sector leaders",
+   "low": {
+    "start": "2022-01-03",
+    "end": "2026-12-29",
+    "year": 0.1331,
+    "spy_year": 0.1061,
+    "worst": -0.1677,
+    "spy_worst": -0.245,
+    "mix_share": 0.6714,
+    "mix_year": 0.0737,
+    "trades_a_year": 28.3802,
+    "route": "A",
+    "luck": 0.2822
+   },
+   "small": {
+    "start": "2022-01-03",
+    "end": "2026-12-29",
+    "year": 0.0814,
+    "spy_year": 0.1041,
+    "worst": -0.173,
+    "spy_worst": -0.2503,
+    "mix_share": 0.6768,
+    "mix_year": 0.073,
+    "trades_a_year": 28.3802,
+    "route": null,
+    "luck": 0.4284
+   }
+  },
+  "12": {
+   "name": "Jump and drift",
+   "low": {
+    "start": "2022-01-03",
+    "end": "2026-12-29",
+    "year": 0.3632,
+    "spy_year": 0.1061,
+    "worst": -0.5587,
+    "spy_worst": -0.245,
+    "mix_share": 1.0,
+    "mix_year": 0.1061,
+    "trades_a_year": 38.2428,
+    "route": "A",
+    "luck": 0.0727,
+    "own_list_year": 0.1777
+   },
+   "small": {
+    "start": "2022-01-03",
+    "end": "2026-12-29",
+    "year": 0.2359,
+    "spy_year": 0.1041,
+    "worst": -0.5845,
+    "spy_worst": -0.2503,
+    "mix_share": 1.0,
+    "mix_year": 0.1041,
+    "trades_a_year": 38.2428,
+    "route": "A",
+    "luck": 0.2162,
+    "own_list_year": 0.1756
+   }
+  }
+ },
+ "verdicts": {
+  "1": {
+   "verdict": "Failed",
+   "why": "Fell far less than the fund before 2022, then earned 3% a year against 11%."
+  },
+  "2": {
+   "verdict": "Failed",
+   "why": "The nearest miss. It roughly matched the fund with smaller falls, but not by enough after 2022."
+  },
+  "3": {
+   "verdict": "Failed",
+   "why": "Strong before 2022, then earned about half as much as the fund."
+  },
+  "4": {
+   "verdict": "Failed",
+   "why": "Earned half as much as the fund and fell nearly as far."
+  },
+  "5": {
+   "verdict": "Failed",
+   "why": "A smoother ride, but it gave up too much return."
+  },
+  "6": {
+   "verdict": "Failed",
+   "why": "The smallest falls of all, but it earned 4 points a year less."
+  },
+  "7": {
+   "verdict": "Failed",
+   "why": "Earned 3% a year. At small-account fees it lost nearly everything."
+  },
+  "8": {
+   "verdict": "Failed",
+   "why": "Lost nearly everything, even at low costs. This is the stand-in for day trading."
+  },
+  "9": {
+   "verdict": "Failed",
+   "why": "Earned 1% a year."
+  },
+  "10": {
+   "verdict": "Paper trial",
+   "why": "Beat the fund in both periods, but luck could explain it. Before 2022, simply holding all nine sectors did better. It loses to the fund at small-account fees."
+  },
+  "11": {
+   "verdict": "Failed",
+   "why": "Earned 1% a year."
+  },
+  "12": {
+   "verdict": "Broken",
+   "why": "Looked superb only because our share list is full of today's winners. On well-known companies of 1993 it earned 3.5% a year, and holding them earned 10.7%."
+  }
+ }
 }

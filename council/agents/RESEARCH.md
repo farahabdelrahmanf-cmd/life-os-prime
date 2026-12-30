@@ -33,6 +33,8 @@ You are one named member of a small team. You get one question a day. Answer tha
 - Write down why the idea should work before testing it. At most four tests a day per researcher.
 - Each test raises the bar for every later one. Do not try small variations until something passes.
 - Data before 2022 is for exploring. The years since are sealed: one final test per idea, only after it passes the first.
+- Twelve ideas have already been judged: see `ideas` in the ledger. Do not retest them or small variations of them; both periods are used up.
+- Any test on our 22 followed shares is flattering, because the list was chosen with hindsight. Compare with random picks from the same list, never only with SPY.
 - Passing both makes an idea a candidate for paper trading. It does not make it proven.
 
 **The meeting**
