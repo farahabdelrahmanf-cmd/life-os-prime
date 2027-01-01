@@ -1,9 +1,9 @@
-"""THE LAST PUDDING: a silly 3D short, built and rendered entirely in code.
+"""CAKE OF HAPPINESS: a silly 3D short, built and rendered entirely in code.
 
   python film.py SHOT OUTDIR [--frames 0,40,80] [--res 1280] [--samples 24]
 
 Each shot builds its own scene, bakes keyframes (so motion blur works), renders PNGs.
-Needs: pip install bpy. Assets folder (env ASSETS) holds font.ttf and photo.jpg.
+Needs: pip install bpy uharfbuzz fonttools skia-pathops. Assets folder (env ASSETS) holds arabic.ttf and photo.jpg.
 """
 import bpy, math, random, sys, os, argparse, time
 from math import sin, cos, pi, exp
@@ -11,15 +11,8 @@ from mathutils import Vector, Quaternion, noise
 
 FPS = 24
 ASSETS = os.environ.get("ASSETS", "assets")
-# ---- words you might want to change -----------------------------------------
-NAME = "GRANDMA"
-LINE_TRUE = "BASED ON A TRUE PUDDING"
-LINE_FAR = "IN A BOWL FAR, FAR AWAY..."
-LINE_SPOONS = "THE SPOONS ARE HUNGRY"
-LINE_NOT = "NOT TODAY."
-LINE_LOVE = "WE LOVE YOU"
-LINE_END = "THE END"
-LINE_END2 = "(it was delicious)"
+# ---- the only words in the film: "cake of happiness", in reading order ------
+TITLE = ["كيكة", "السعادة"]
 # -----------------------------------------------------------------------------
 
 def clamp(x, a=0., b=1.): return max(a, min(b, x))
@@ -146,16 +139,42 @@ def torus(key, R, r, material, arc=(0, 2 * pi), n=96, m=14, flat=1.):
             b = 2 * pi * j / m; v.append(((R + rr * cos(b)) * cos(a), (R + rr * cos(b)) * sin(a), rr * flat * sin(b)))
     return mesh(key, v, grid_faces(n + 1, m, True), material)
 
-def text(body, size, parent=None, loc=(0, 0, 0), rot=(0, 0, 0), extrude=.12, anim=True, front="tfront"):
-    c = bpy.data.curves.new("txt", "FONT"); c.body = body; c.size = size
-    c.font = bpy.data.fonts.load(os.path.abspath(f"{ASSETS}/font.ttf"), check_existing=True)
-    c.align_x = "CENTER"; c.align_y = "CENTER"; c.extrude = extrude * size; c.bevel_depth = .022 * size; c.bevel_resolution = 2
-    c.resolution_u = 6
+def word(body, size, parent=None, rot=(0, 0, 0), extrude=.12, front="tfront"):
+    """Arabic word as 3D letters: HarfBuzz joins the letters, pathops merges the overlaps, Blender extrudes"""
+    import uharfbuzz as hb, pathops
+    from fontTools.ttLib import TTFont
+    from fontTools.pens.transformPen import TransformPen
+    fn = f"{ASSETS}/arabic.ttf"; tt = TTFont(fn); gs = tt.getGlyphSet(); order = tt.getGlyphOrder(); upm = tt["head"].unitsPerEm
+    f = hb.Font(hb.Face(hb.Blob.from_file_path(fn))); buf = hb.Buffer(); buf.add_str(body); buf.guess_segment_properties(); hb.shape(f, buf)
+    pa = pathops.Path(); x = 0
+    for g, q in zip(buf.glyph_infos, buf.glyph_positions):
+        gs[order[g.codepoint]].draw(TransformPen(pa.getPen(glyphSet=gs), (1, 0, 0, 1, x + q.x_offset, q.y_offset))); x += q.x_advance
+    pa.simplify(fix_winding=True); k = size / upm; polys = []; cur = []
+    for v, pts in pa.segments:
+        if v == "moveTo": cur = [pts[0]]; polys.append(cur)
+        elif v == "lineTo": cur.append(pts[0])
+        elif v == "curveTo":
+            a = cur[-1]; cur += [tuple((1-u)**3*a[i] + 3*(1-u)**2*u*pts[0][i] + 3*(1-u)*u*u*pts[1][i] + u**3*pts[2][i] for i in (0, 1)) for u in [n / 8 for n in range(1, 9)]]
+        elif v == "qCurveTo":
+            for n, c in enumerate(pts[:-1]):
+                e = pts[-1] if n == len(pts) - 2 else tuple((c[i] + pts[n + 1][i]) / 2 for i in (0, 1)); a = cur[-1]
+                cur += [tuple((1-u)**2*a[i] + 2*(1-u)*u*c[i] + u*u*e[i] for i in (0, 1)) for u in [m / 7 for m in range(1, 8)]]
+    xs = [q[0] for c in polys for q in c]; mid = (min(xs) + max(xs)) / 2
+    c = bpy.data.curves.new("txt", "CURVE"); c.dimensions = "2D"; c.fill_mode = "BOTH"; c.extrude = extrude * size; c.bevel_depth = .014 * size; c.bevel_resolution = 2
+    for pl in polys:
+        pl = [q for n, q in enumerate(pl) if math.dist(q, pl[n - 1]) > .5]
+        sp = c.splines.new("POLY"); sp.points.add(len(pl) - 1); sp.use_cyclic_u = True
+        for q, pt in zip(pl, sp.points): pt.co = ((q[0] - mid) * k, q[1] * k, 0, 1)
     tmp = obj("tmp", c); dg = bpy.context.evaluated_depsgraph_get(); dg.update()
     me = bpy.data.meshes.new_from_object(tmp.evaluated_get(dg)); bpy.data.objects.remove(tmp)
     me.materials.clear(); me.materials.append(M(front)); me.materials.append(M("tside"))
     for p in me.polygons: p.material_index = 0 if p.normal.z > .5 else 1
-    return obj("text_" + body, me, parent, loc, rot, anim=anim)
+    return obj("word", me, parent, rot=rot, anim=True)
+def title(size, gap=.2, **kw):
+    """both words with their x centres, laid out right to left and centred"""
+    ws = [word(w, size, **kw) for w in TITLE]; d = [o.dimensions.x for o in ws]; gap *= size; W = sum(d) + gap * (len(d) - 1); x = W / 2; xs = []
+    for w in d: xs.append(x - w / 2); x -= w + gap
+    return ws, xs, W
 
 # ---------------------------------------------------------------- the star
 def prad(d, lump=.07):
@@ -399,9 +418,6 @@ def look(loc, tgt, roll=0., shake=0., t=0.):
     q = (tgt - loc).to_track_quat("-Z", "Y") @ Quaternion((0, 0, 1), roll)
     if CAM["q"] and CAM["q"].dot(q) < 0: q.negate()
     CAM["q"] = q.copy(); o.location = loc; o.rotation_quaternion = q
-def caption(body, size=.5, y=-1.35, d=6.):
-    k = .2; return text(body, size * k, CAM["o"], (0, y * k, -d * k), (-.12, 0, 0))
-
 # ---------------------------------------------------------------- shots: each returns (seconds, pose(t))
 def s1():  # the real photo
     space(.3); camera(35); lights()
@@ -413,34 +429,30 @@ def s1():  # the real photo
     im = nt.nodes.new("ShaderNodeTexImage"); im.image = bpy.data.images.load(os.path.abspath(f"{ASSETS}/photo.jpg"))
     nt.links.new(im.outputs[0], b.inputs["Base Color"]); nt.links.new(im.outputs[0], b.inputs["Emission Color"]); b.inputs["Emission Strength"].default_value = .55
     me.materials.append(m); obj("photo", me, card)
-    cap = caption(LINE_TRUE, .46, -1.42); f = Field(26, (7, 9, 5), (.06, .3), 2.6, 3)
+    ws, xs, _ = title(.2, parent=CAM["o"]); f = Field(26, (7, 9, 5), (.06, .3), 2.6, 3)
     def pose(t):
         k = ss(0, 1.3, t); out = ss(3.3, 4.0, t)
         card.location = (0, lerp(26, 0, 1 - (1 - k) ** 2) - 5.6 * out ** 2, .42 - .15 * out); card.rotation_euler = (.06 * sin(t * 1.5), .05 * sin(t * 1.2), (1 - k) * 4 * pi + .18 * sin(t * 1.3))
-        cap.scale = (pop(t, 1.15),) * 3 if out < .05 else (max(.001, 1 - out * 3),) * 3
+        for i, o in enumerate(ws): o.location = (xs[i], -.285, -1.2); o.scale = ((pop(t, 1.15 + .2 * i),) * 3 if out < .05 else (max(.001, 1 - out * 3),) * 3)
         f.pose(t, -2); look((.3 * sin(t * .6), -6.2, .2), (0, 0, .1))
     return 4.0, pose
 
 def s2():  # fly to the bowl planet
-    space(0); camera(28); lights(); b, wave = bowl(); p = Pudding(b, (0, .3, .55)); cap = caption(LINE_FAR, .44, -1.3)
+    space(0); camera(28); lights(); b, wave = bowl(); p = Pudding(b, (0, .3, .55))
     R = random.Random(2); cr = []
     for i in range(70):
         a = R.uniform(0, 2 * pi); r = R.uniform(5.2, 7.4); o = obj("ring", crumb_mesh(i % 6), scale=lerp(.06, .26, R.random() ** 2), anim=True); cr.append((o, a, r, R.uniform(-.25, .25), R.uniform(-2, 2)))
     pl = obj("moon", sphere("custard"), None, (-19, 30, 9), scale=6); obj("pr", torus("pring", 1.75, .28, "biscuit", flat=.08), pl, rot=(.45, .3, 0))
-    zs = [text("Z", .55, b, rot=(pi / 2, 0, 0)) for _ in range(3)]
     def pose(t):
         wave(t); b.rotation_euler = (0, 0, .25 * sin(t * .5)); p.pose(t, lid=1, smile=.7, squash=1 + .035 * sin(t * 3))
         for o, a, r, z, w in cr:
             q = a + t * .35; o.location = (r * cos(q), r * sin(q), 1.6 + z + .9 * cos(q)); o.rotation_euler = (w * t, t, w)
-        for i, z in enumerate(zs):
-            u = (t * .45 + i / 3) % 1; z.location = (.9 + u * .9 + .15 * sin(u * 9), -.2, 2.5 + 1.9 * u); z.scale = (max(.001, sin(u * pi) ** .6 * (.5 + u)),) * 3
         look(path([(0, (26, -46, 19)), (1.8, (13, -24, 7)), (3.4, (-8, -12.5, 3.4)), (4.8, (-5.5, -9, 6.2)), (6, (0, -7.6, 4.6))], t), path([(0, (0, 0, 2)), (3.4, (0, 0, 1.4)), (6, (0, 0, 1.6))], t), roll=.22 * sin(t * 1.05))
-        cap.scale = (max(.001, pop(t, .5) * (1 - ss(3.6, 3.9, t))),) * 3
     return 6.0, pose
 
 def s3():  # skim the custard, wake the pudding
-    space(.1); camera(26); lights(); b, wave = bowl(); p = Pudding(b, (0, .75, .55)); zs = [text("Z", .42, rot=(pi / 2, 0, 0)) for _ in range(3)]
-    ex = text("!", 1.15, rot=(pi / 2, 0, 0), front="pink"); R = random.Random(5)
+    space(.1); camera(26); lights(); b, wave = bowl(); p = Pudding(b, (0, .75, .55))
+    R = random.Random(5)
     drops = [(obj("d", sphere("custard"), scale=.07, anim=True), R.uniform(0, 2 * pi), R.uniform(.8, 1.7), R.uniform(2.4, 4), R.uniform(.05, .11)) for _ in range(26)]
     def pose(t):
         wave(t); w = t - 2.9; awake = w > 0
@@ -448,17 +460,14 @@ def s3():  # skim the custard, wake the pudding
         p.pose(t if not awake else .5, lid=1 if not awake else 0, smile=.7 if not awake else 0, open=0 if not awake else .95 * pop(w, 0, .3), brow=0 if not awake else -1, squash=sq,
                arms=(.35, .35) if not awake else (2.4 + .25 * sin(t * 30), 2.4 - .25 * sin(t * 30)), look=(0, 0) if w < .8 else (.55 * sin((w - .8) * 6), 0), wide=1 if not awake else 2)
         p.root.location.z = .55 + (max(0, 2.6 * w - 6.5 * w * w) if awake else 0)
-        for i, z in enumerate(zs):
-            u = (t * .5 + i / 3) % 1; z.location = (.8 + u * .8, .4, 2.3 + 1.4 * u); z.scale = (.001,) * 3 if awake else (max(.001, sin(u * pi) * (.5 + u)),) * 3
         for o, a, v, vz, k in drops:
             u = w - .42; z = .8 + vz * u - 4.5 * u * u
             on = u > 0 and z > .7; o.scale = (k if on else .001,) * 3; o.location = (cos(a) * (.9 + v * max(u, 0)), .75 + sin(a) * (.9 + v * max(u, 0)), z if on else .2)
-        ex.location = (0, .7, 3.25); ex.scale = (pop(w, .02, .4),) * 3; ex.rotation_euler = (pi / 2, .15 * sin(t * 25), 0)
         look(path([(0, (1.6, -6.5, 3.4)), (1.1, (1.5, -2.9, 1.9)), (2.2, (.5, -2.6, 1.28)), (2.8, (0, -2.7, 1.5)), (3.2, (0, -5.0, 2.5)), (5, (0, -5.4, 2.6))], t), path([(0, (0, .5, 1.2)), (2.5, (0, .7, 1.45)), (3.2, (0, .7, 2.05)), (5, (0, .7, 2.1))], t), roll=.16 * sin(t * 1.4) * (1 - ss(2, 2.8, t)), shake=.25 * exp(-3 * w) if awake else 0, t=t)
     return 5.0, pose
 
 def s4():  # spoon squadron
-    space(.55); camera(26); lights(); cap = caption(LINE_SPOONS, .47, -1.3); f = Field(75, (12, 26, 7), (.08, .75), 3.3, 7, star=40)
+    space(.55); camera(26); lights(); f = Field(75, (12, 26, 7), (.08, .75), 3.3, 7, star=40)
     sp = [Spoon() for _ in range(5)]; off = [(0, 0, 0), (-2.9, 3.6, .5), (2.9, 3.6, .3), (-5.6, 7.6, 1.5), (5.6, 7.6, 1.1)]
     def pose(t):
         f.pose(t, 11)
@@ -467,11 +476,10 @@ def s4():  # spoon squadron
             yy = lerp(36, 3.5 + y, 1 - (1 - a) ** 2) - 15 * g ** 2 * 1.5 - 1.2 * max(0, u - 1.7)
             s.pose(t, (x + .2 * sin(t * 2 + i), yy, z + .25 * sin(t * 2.6 + i * 2) + 3.4 * g), (.85 - .85 * ss(0, .8, g), .22 * sin(t * 2.2 + i) + (1 - a) * 5 * (1 if i % 2 else -1), 0))
         look(path([(0, (-5, -7.5, -1.5)), (2, (-1.2, -6, .8)), (3.2, (0, -6, .9)), (4.6, (.4, -6, .2))], t), path([(0, (0, 20, 1)), (2, (0, 2, .5)), (4.6, (0, 3, .8))], t), roll=-.25 * (1 - ss(0, 2, t)) + .05 * sin(t), shake=.12 + .5 * ss(3, 4, t), t=t)
-        cap.scale = (max(.001, pop(t, 1.5) * (1 - ss(3.45, 3.65, t))),) * 3
     return 4.6, pose
 
 def s5():  # cool pudding
-    space(.1); camera(40); lights(); b, wave = bowl(); p = Pudding(b, (0, .3, .55)); cap = caption(LINE_NOT, .62, -1.25)
+    space(.1); camera(40); lights(); b, wave = bowl(); p = Pudding(b, (0, .3, .55))
     area((3, -5, 5), (0, 0, 1.5), 70, 2, (1, .85, .7))
     def pose(t):
         wave(t); d = t - 1.7; drop = None if t < 1.15 else 3.2 * max(0, 1 - (t - 1.15) / .55) ** 1 if d < 0 else .10 * exp(-7 * d) * abs(sin(d * 16)); cool = d > 0
@@ -480,7 +488,6 @@ def s5():  # cool pudding
                squash=1 + .04 * sin(t * 28) * (t < .9) - (.22 * exp(-5 * d) * cos(d * 15) if cool else 0), arms=(.35, .35) if t < 2.1 else (lerp(.35, 1.0, ss(2.1, 2.4, t)),) * 2, armf=(0, 0))
         p.root.rotation_euler = (nod, 0, .12 * sin(max(0, d) * 2.2) if cool else 0)
         look(path([(0, (-1.2, -7.2, 2.3)), (1.7, (0, -6.4, 2.1)), (1.95, (0, -5.3, 1.95)), (4.2, (.9, -4.8, 1.9))], t), (0, .2, 1.62), roll=.0 + .08 * ss(1.7, 2, t), shake=.35 * exp(-6 * d) if cool else 0, t=t)
-        cap.scale = (pop(t, 2.25, .4),) * 3
     return 4.2, pose
 
 def s6():  # lift-off
@@ -502,7 +509,6 @@ def s7():  # the chase
     pl = obj("planet", sphere("custard"), anim=True); obj("pr", torus("pring", 1.7, .3, "biscuit", flat=.08), pl, rot=(.5, .35, 0))
     for i in range(14):
         d = V(sin(i * 2.4) * cos(i), cos(i * 2.4) * cos(i), sin(i)).normalized(); obj("pc", crumb_mesh(i % 6), pl, d * .96, scale=.035 + .02 * (i % 4))
-    bang = text("BONK!", 1.5, rot=(pi / 2, 0, 0), front="pink")
     def pose(t):
         f.pose(t, 17)
         roll = 2 * pi * ss(3.0, 4.0, t); x = 1.3 * sin(t * 1.7); z = .7 * sin(t * 2.3)
@@ -516,7 +522,6 @@ def s7():  # the chase
                 k = ss(4.9, 5.5, t); loc.x = lerp(loc.x, x * .4 + sx * .75, k); loc.y = lerp(loc.y, 5, k)
                 if hit > 0: loc += V(sx * 7 * hit, 9 * hit, 3.5 * hit); rot = V(.35 + 9 * hit, sx * 7 * hit, sx * 5 * hit)
             s.pose(t, loc, rot, 1 if hit < 0 or i > 1 else .001)
-        bang.location = (x * .4, 2.2, 2.55); bang.scale = (max(.001, pop(t, 5.5, .35) * (1 - ss(6.35, 6.55, t))),) * 3
         pl.location = (-15.5, -38 + 15 * t, 1.5); pl.scale = (8.5,) * 3; pl.rotation_euler = (0, 0, t * .25)
         look(path([(0, (0, -9, .6)), (1.2, (1.2, -6, .8)), (2.4, (6.3, -3.2, 1.4)), (3.5, (6.8, .6, .5)), (4.6, (2.8, -5.6, 1.6)), (5.4, (0, -7.2, 1.1)), (7, (0, -6.8, 1.2))], t),
              path([(0, (0, 3, 0)), (1.5, (.4, .5, .1)), (3, (x * .6, 1.4, .1)), (5.3, (x * .4, .8, .4)), (7, (x * .4, 1, .4))], t), roll=.22 * sin(t * 1.3), shake=.13 + (.6 * exp(-4 * hit) if hit > 0 else 0), t=t)
@@ -524,10 +529,8 @@ def s7():  # the chase
 
 def s8():  # finale
     space(.35); camera(30); lights(); area((0, -12, 6), (0, 0, 1), 900, 6, (1, .9, .8))
-    big = [text(ch, 3.2, rot=(pi / 2, 0, 0), extrude=.16) for ch in NAME]; me = [o.dimensions.x for o in big]; gap = .22; W = sum(me) + gap * (len(me) - 1); xs = []; c = -W / 2
-    for w in me: xs.append(c + w / 2); c += w + gap
-    fit = min(1, 11.2 / W); xs = [x * fit for x in xs]
-    love = text(LINE_LOVE, 1.25, rot=(pi / 2, 0, 0), front="tw"); hero = Pudding(None, cape=True, flame=((0, .75, -.25), (pi / 2, 0, 0), .5)); minis = [Pudding(None) for _ in range(6)]
+    big, xs, W = title(4.3, rot=(pi / 2, 0, 0), extrude=.13); fit = min(1, 10.6 / W); xs = [x * fit for x in xs]
+    hero = Pudding(None, cape=True, flame=((0, .75, -.25), (pi / 2, 0, 0), .5)); minis = [Pudding(None) for _ in range(6)]
     R = random.Random(8); hearts = [(obj("h", heart_mesh(), anim=True), R.uniform(-9.5, 9.5), R.uniform(1.5, 7), R.uniform(0, 1), R.uniform(.22, .5)) for _ in range(30)]
     cols = ["custard", "pink", "white", "blue2", "red", "gold"]; conf = []
     for i in range(170):
@@ -536,18 +539,18 @@ def s8():  # finale
     def pose(t):
         L = t - 2.35
         for i, o in enumerate(big):
-            k = pop(t, .35 + .13 * i, .55); hop = .28 * max(0, sin(t * 7.8 - i * .7)) * ss(3.2, 3.8, t); thud = -.35 * exp(-5 * L) * cos(L * 16) * exp(-abs(xs[i]) * .35) if L > 0 else 0
+            k = pop(t, .45 + .5 * i, .6); hop = .28 * max(0, sin(t * 7.8 - i * .7)) * ss(3.2, 3.8, t); thud = -.35 * exp(-5 * L) * cos(L * 16) * exp(-abs(xs[i]) * .35) if L > 0 else 0
             o.location = (xs[i], 0, .2 + hop + thud); o.scale = (k * fit,) * 3; o.rotation_euler = (pi / 2, .06 * sin(t * 3.9 + i), (1 - min(k, 1)) * 2)
-        love.location = (0, -.3, -2.15); love.scale = (pop(t, 1.45, .5),) * 3; top = .2 + 1.12 * fit
+        top = 2.0
         a = path([(0, (-16, 14, 6)), (1.0, (-6, 3, 3.6)), (1.7, (4.4, -2.5, 3.6)), (2.35, (0, 0, top))], t)
         bounce = abs(sin(L * 7.8 / 2)) * .9 * (1 if L > .55 else 0) if L > 0 else 0
         hero.pose(t if t > 4 else .5, brow=.2, smile=0 if L > 0 else 1.1, grin=.95 + .1 * sin(t * 7.8) if L > 0 else 0, glass=0 if t < 2.9 else None if t > 3.5 else (t - 2.9) * 9, squash=1 - .42 * exp(-5 * L) * cos(L * 14) + .05 * sin(t * 7.8) if L > 0 else 1, arms=(2.3 + .5 * sin(t * 7.8), 2.3 - .5 * sin(t * 7.8)) if L > 0 else (2.7, .5))
         hero.root.location = a + V(0, 0, bounce); hero.root.rotation_euler = (0, 0 if L > 0 else -2 * pi * ss(.9, 1.9, t), .25 * sin(t * 3.9) if L > 0 else .5 * (1 - ss(1.5, 2.3, t)))
         hero.fl.pose(t, 1 - ss(2.1, 2.4, t)); hero.cape.rotation_euler = (-.9 * ss(2.2, 2.6, t), 0, 0)
         for i, m in enumerate(minis):
-            sx = -1 if i < 3 else 1; j = i % 3; q = t - 2.7 - .15 * j; h = abs(sin(t * 3.9 + j * .5)) * .55; k = .5 * pop(q, 0, .5)
+            sx = -1 if i < 3 else 1; j = i % 3; q = t - 2.7 - .15 * j; h = abs(sin(t * 3.9 + j * .5)) * .55; k = .6 * pop(q, 0, .5)
             m.pose(t + i * .4, smile=0, grin=.9 + .15 * sin(t * 7.8 + i), brow=-.2, arms=(2.2 + .5 * sin(t * 7.8 + i), 2.2 + .5 * sin(t * 7.8 + i)), squash=1 + .12 * sin(t * 7.8 + j))
-            m.root.scale = [max(.001, v * k) for v in m.root.scale]; m.root.location = (sx * (4.0 + 1.12 * j), -.6 - .2 * j, -2.75 + h + .25 * j); m.root.rotation_euler = (0, .12 * sin(t * 3.9), -sx * .25 + .3 * sin(t * 3.9 + j))
+            m.root.scale = [max(.001, v * k) for v in m.root.scale]; m.root.location = (sx * (1.0 + 2.0 * (2 - j)), -.6 - .2 * j, -2.75 + h + .25 * j); m.root.rotation_euler = (0, .12 * sin(t * 3.9), -sx * .25 + .3 * sin(t * 3.9 + j))
         for o, x, y, ph, k in hearts:
             u = ((t - 2.3) * .22 + ph) % 1; on = ss(2.3, 3.2, t); o.location = (x + .5 * sin(t * 2 + ph * 20), y, -6 + 13 * u); o.scale = (max(.001, k * on * sin(u * pi) ** .5),) * 3; o.rotation_euler = (0, .2 * sin(t * 3 + ph * 9), .6 * sin(t * 2 + ph * 30))
         for o, x, y, vz, w, ph in conf:
@@ -566,9 +569,8 @@ def s9():  # the sad / delicious truth
     g = empty("gl", b)
     for sx in (-1, 1): obj("lens", sphere("black"), g, (sx * .36, 0, 0), scale=(.35, .07, .27)); obj("tm", capsule("black", .8, .035), g, (sx * .68, .05, .07), (pi / 2, 0, 0))
     obj("br", capsule("black", .3, .04), g, (-.15, 0, .07), (0, -pi / 2, 0)); g.location = (-.55, -.55, .34); g.rotation_euler = (-.35, .12, .35); g.scale = (1.05,) * 3
-    a = caption(LINE_END, .95, 1.28); c = caption(LINE_END2, .42, -1.42)
     def pose(t):
-        sp.pose(t, (1.35, .55, .95 + .06 * max(0, sin(t * 5))), (.42, .28, -2.5 + pi + .03 * sin(t * 5))); a.scale = (pop(t, .5),) * 3; c.scale = (pop(t, 1.7),) * 3
+        sp.pose(t, (1.35, .55, .95 + .06 * max(0, sin(t * 5))), (.42, .28, -2.5 + pi + .03 * sin(t * 5)))
         look(path([(0, (1.5, -6.5, 8.6)), (4, (-.6, -6.1, 7.2))], t), (0, -.05, .75), roll=.05 * sin(t))
     return 4.0, pose
 

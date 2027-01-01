@@ -1,4 +1,4 @@
-"""Soundtrack for THE LAST PUDDING, synthesised from scratch. python sound.py out.wav"""
+"""Soundtrack for CAKE OF HAPPINESS, synthesised from scratch. python sound.py out.wav"""
 import sys, numpy as np
 from scipy.signal import butter, sosfilt, fftconvolve
 from scipy.io import wavfile
@@ -108,7 +108,9 @@ add(clang(1.7, 540), s + 5.5, .75, 0, .6); add(clang(1.2, 810), s + 5.53, .5, .4
 for p, f in ((-.8, 900), (.8, 750)): t = T(1); add(np.sin(phase(f * (1 - .6 * t) * (1 + .03 * np.sin(50 * t)))) * env(len(t), .1, .4), s + 5.75, .09, p, .5)
 # 8. finale: bouncy oom-pah in C
 s = ST[7]; L = 2.35; b = .4028; add(whoosh(2.3, 250, 3000, .8), s, .5)
-for i in range(7): add(pluck(60 + (0, 2, 4, 5, 7, 9, 11)[i], .5), s + .38 + .13 * i, .5, -.6 + .2 * i, .4); add(kick(), s + .38 + .13 * i, .35)
+for i, (ms, p) in enumerate((((60, 64, 67), .5), ((65, 69, 72), -.5))):  # the two title words
+    t0 = s + .5 + .5 * i; add(kick(), t0, .6); add(boing(.4, 200 + 60 * i), t0, .25, p)
+    for m in ms: add(pluck(m, .7), t0, .4, p, .4); add(brass(m, .4), t0, .09, p, .4)
 for m in (67, 71, 74): add(brass(m, .8), s + 1.45, .10, 0, .4)
 z = s + L; add(boom(1.5), z, .9); add(boing(.5), z + .02, .4)
 for q in range(40): add(filt(rng.standard_normal(900), 1500, "high") * np.exp(-np.arange(900) / 150), z + rng.random() ** 2 * 1.6, .25, rng.uniform(-.9, .9), .3)
